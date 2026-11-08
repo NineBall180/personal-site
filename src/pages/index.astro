@@ -1,0 +1,127 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout showNav={false}>
+  <main class="solid-background">
+    <div class="radial-background-1"></div>
+    <div class="radial-background-2"></div>
+
+    <div class="bubbles">
+      <button id="nametag" class="glass-bubble" type="button">
+        <h1>
+          Peter Sergay <span aria-hidden="true">↗</span>
+        </h1>
+      </button>
+      <p class="glass-bubble bio">Peter is a UI designer from upstate NY.</p>
+      <nav class="links">
+        <a class="glass-bubble" href="/resume/">
+          Résumé
+        </a>
+        <a class="glass-bubble" href="/fun-game/">
+          Fun Game
+        </a>
+      </nav>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  main {
+    position: relative;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .solid-background {
+    background: var(--secondary-color);
+  }
+
+  .radial-background-1,
+  .radial-background-2 {
+    position: absolute;
+    inset: 0;
+    background-repeat: no-repeat;
+    background-size: cover;
+  }
+
+  .radial-background-1 {
+    --gx1: 48%;
+    --gy1: 48%;
+    --stripe-width-1: 6px;
+    background-image: repeating-radial-gradient(
+      circle at var(--gx1) var(--gy1),
+      var(--primary-color),
+      var(--primary-color) var(--stripe-width-1),
+      transparent var(--stripe-width-1),
+      transparent calc(2 * var(--stripe-width-1))
+    );
+  }
+
+  .radial-background-2 {
+    --gx2: 52%;
+    --gy2: 52%;
+    --stripe-width-2: 6px;
+    background-image: repeating-radial-gradient(
+      circle at var(--gx2) var(--gy2),
+      transparent,
+      transparent var(--stripe-width-2),
+      var(--secondary-color) var(--stripe-width-2),
+      var(--secondary-color) calc(2 * var(--stripe-width-2))
+    );
+  }
+
+  .bubbles {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    z-index: 10;
+    text-align: center;
+  }
+
+  .glass-bubble {
+    display: inline-block;
+    user-select: none;
+    cursor: pointer;
+    border: 0;
+    font: inherit;
+    color: var(--ink);
+    text-decoration: none;
+    background:
+      radial-gradient(ellipse at center, white 0%, transparent 100%),
+      rgb(255 255 255 / 0.1);
+    border-radius: 30px;
+    padding: 20px;
+  }
+
+  #nametag h1 {
+    margin: 0;
+    font-size: 23px;
+    white-space: nowrap;
+  }
+
+  .bio {
+    margin: 0;
+    cursor: default;
+  }
+
+  .links {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .links a {
+    font-weight: 700;
+    padding: 12px 20px;
+  }
+</style>
+
+<script>
+  import '../scripts/home';
+</script>

@@ -1,0 +1,12 @@
+---
+import Layout from '../layouts/Layout.astro';
+import FunGame from '../components/FunGame';
+---
+
+<Layout title="Fun Game" description="A tiny reaction-time game.">
+  <main class="page">
+    <h1>Fun Game</h1>
+    <p>Click the target as fast as you can. You have 20 seconds.</p>
+    <FunGame client:only="react" />
+  </main>
+</Layout>
