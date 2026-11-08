@@ -41,6 +41,11 @@ import SoulTree from '../components/SoulTree';
     color: #fff;
   }
 
+  /* TEMP: white backdrop for tuning text-shadows. Remove before committing. */
+  .frame {
+    /* background-color: rgb(124, 124, 124); */
+  }
+
   /* Layered black glow around the letters keeps text readable over bright
      branches without hiding the tree behind solid boxes. */
   .frame {
@@ -48,7 +53,10 @@ import SoulTree from '../components/SoulTree';
       0 0 2px #000,
       0 0 6px #000,
       0 0 12px #000,
-      0 0 24px #000;
+      0 0 24px #000,
+      0 0 48px #000;
+    
+    box-shadow: inset 0 0 32px #000;
   }
 
   .title {

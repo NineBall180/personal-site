@@ -50,6 +50,7 @@ export default function SoulTree({
   const [speed, setSpeed] = useState(2);
   const [interactive, setInteractive] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [regrow, setRegrow] = useState(false);
   const [showControls, setShowControls] = useState(true);
   const [showInfo, setShowInfo] = useState(false);
   const [params, setParams] = useState<TreeParams | null>(null);
@@ -65,19 +66,29 @@ export default function SoulTree({
   useEffect(() => void (speedRef.current = speed), [speed]);
   useEffect(() => void (interactiveRef.current = interactive), [interactive]);
   useEffect(() => void (pausedRef.current = paused), [paused]);
+  const regrowRef = useRef(regrow);
+  useEffect(() => void (regrowRef.current = regrow), [regrow]);
 
   // Commands from buttons, picked up by the loop on its next frame.
-  const commandRef = useRef<'new' | 'regrow' | null>(null);
+  const commandRef = useRef<'new' | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current!;
     const ctx = canvas.getContext('2d')!;
     let world: World = { maxX: 0, maxY: 0, patchSize: 1 };
     let sim: SoulTreeSim | null = null;
-    let restartAt = 0; // time to start the next tree after one finishes
     let pointer: { x: number; y: number } | null = null;
     let lastStats = 0;
+    let lastNow = 0;
     let frame = 0;
+
+    // After a tree finishes: hold it on screen, fade it out, rest on black,
+    // then grow the next one. `ending` tracks that sequence.
+    const HOLD_MS = 1000; // like the original's `wait 1`
+    const FADE_MS = 1500;
+    const REST_MS = 400;
+    let ending: { elapsed: number; snapshot: HTMLCanvasElement | null } | null =
+      null;
     const reducedMotion =
       isBackground &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -138,17 +149,58 @@ export default function SoulTree({
       clear();
       const p = reuse ?? randomTreeParams(world);
       sim = new SoulTreeSim(p, world);
-      restartAt = 0;
+      ending = null;
       setParams(p);
+    }
+
+    /** Copy of the canvas as it is now, to fade out. */
+    function takeSnapshot() {
+      const snap = document.createElement('canvas');
+      snap.width = canvas.width;
+      snap.height = canvas.height;
+      snap.getContext('2d')!.drawImage(canvas, 0, 0);
+      return snap;
+    }
+
+    /**
+     * Advance the end-of-tree sequence by `dt` ms. Returns true when it's time
+     * for the next tree.
+     *
+     * The fade redraws the snapshot over black at decreasing opacity each
+     * frame. (Painting translucent black over the canvas repeatedly is the
+     * usual shortcut, but 8-bit color rounding leaves faint "ghost" branches
+     * that never quite reach black.)
+     */
+    function advanceEnding(dt: number): boolean {
+      if (!ending) ending = { elapsed: 0, snapshot: null };
+      ending.elapsed += dt;
+      const t = ending.elapsed - HOLD_MS;
+      if (t <= 0) return false; // still admiring the finished tree
+
+      ending.snapshot ??= takeSnapshot();
+      const progress = Math.min(1, t / FADE_MS);
+      const eased = progress * progress * (3 - 2 * progress); // smoothstep
+      clear();
+      if (progress < 1) {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1 - eased;
+        ctx.drawImage(ending.snapshot, 0, 0);
+        ctx.restore();
+      }
+      return t >= FADE_MS + REST_MS;
     }
 
     function loop(now: number) {
       frame = requestAnimationFrame(loop);
+      // Time since last frame, capped so returning to a background tab
+      // doesn't skip the whole fade.
+      const dt = lastNow ? Math.min(now - lastNow, 100) : 0;
+      lastNow = now;
 
       const cmd = commandRef.current;
       commandRef.current = null;
       if (!sim || cmd === 'new') startTree(null);
-      else if (cmd === 'regrow') startTree(sim.params);
       if (!sim) return;
 
       if (reducedMotion) {
@@ -162,9 +214,10 @@ export default function SoulTree({
 
       if (!pausedRef.current) {
         if (sim.finished) {
-          // Like the original: pause for a second, then grow a new tree.
-          if (!restartAt) restartAt = now + 1000;
-          else if (now >= restartAt) startTree(null);
+          // Hold, fade out, then grow the next tree. "Keep regrowing" reuses
+          // the same genes, like NetLogo's regrow-tree.
+          if (advanceEnding(dt))
+            startTree(regrowRef.current ? sim.params : null);
         } else {
           const p = interactiveRef.current ? pointer : null;
           for (let i = 0; i < speedRef.current && !sim.finished; i++) {
@@ -309,15 +362,18 @@ export default function SoulTree({
             Interactive: branches grow toward your pointer
           </label>
 
+          <label className="st-check">
+            <input
+              type="checkbox"
+              checked={regrow}
+              onChange={(e) => setRegrow(e.target.checked)}
+            />
+            Keep regrowing this tree (same genes)
+          </label>
+
           <div className="st-row st-buttons">
             <button type="button" onClick={() => (commandRef.current = 'new')}>
               New tree
-            </button>
-            <button
-              type="button"
-              onClick={() => (commandRef.current = 'regrow')}
-            >
-              Regrow
             </button>
             <button type="button" onClick={() => setPaused((p) => !p)}>
               {paused ? 'Play' : 'Pause'}

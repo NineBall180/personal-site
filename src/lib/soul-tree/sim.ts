@@ -221,7 +221,7 @@ export function randomTreeParams(
     twoWayHue: 1,
     trunkStrength,
     splitCoeff: 0.82 + lambda - 0.2 * trunkStrength,
-    initPenSize: 6,
+    initPenSize: 9,
   };
 }
 
