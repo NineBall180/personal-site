@@ -4,6 +4,8 @@
 // everywhere: in .astro <style lang="scss"> blocks, plain CSS, and React
 // inline styles via `var(--name)`.
 
+@use 'mixins' as *;
+
 // Dark theme for the whole site, matching the Soul Tree's black background.
 :root {
   // Brand colors
@@ -63,6 +65,17 @@ a {
 
 button {
   font: inherit;
+}
+
+// Inline arrows: put an empty span after (↗) or before (←) the link text.
+//   <a href="…">Play it<span class="arrow" aria-hidden="true"></span></a>
+//   <a href="/"><span class="arrow-left" aria-hidden="true"></span>Back</a>
+.arrow {
+  @include arrow-icon('up-right');
+}
+
+.arrow-left {
+  @include arrow-icon('left');
 }
 
 .page {

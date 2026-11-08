@@ -20,6 +20,8 @@ import {
 
 type Stats = { ticks: number; live: number };
 
+const DEFAULT_SPEED = 2;
+
 const canvasStyle: React.CSSProperties = {
   position: 'fixed',
   inset: 0,
@@ -47,7 +49,7 @@ export default function SoulTree({
 
   // UI state (drives re-renders)
   const [stepSize, setStepSize] = useState(initialStepSize);
-  const [speed, setSpeed] = useState(2);
+  const [speed, setSpeed] = useState(DEFAULT_SPEED);
   const [interactive, setInteractive] = useState(false);
   const [paused, setPaused] = useState(false);
   const [regrow, setRegrow] = useState(false);
@@ -82,11 +84,24 @@ export default function SoulTree({
     let lastNow = 0;
     let frame = 0;
 
+    // Growth is time-based, not frame-based: "speed" means ticks per 1/60 s,
+    // so a 144 Hz monitor and a 60 Hz (or 30 Hz Low Power Mode) phone grow at
+    // the same rate. Fractional ticks carry over between frames.
+    const FRAME_60HZ = 1000 / 60;
+    const MAX_TICKS_PER_FRAME = 120; // keeps slow devices from bogging down
+    let tickBudget = 0;
+    // Small screens get a smaller patch size (fewer pixels per patch), so the
+    // tree would cover the screen more slowly. Compensate up to 2x, relative
+    // to a typical desktop's ~2 px patches.
+    let tickScale = 1;
+
     // After a tree finishes: hold it on screen, fade it out, rest on black,
     // then grow the next one. `ending` tracks that sequence.
     const HOLD_MS = 1000; // like the original's `wait 1`
     const FADE_MS = 1500;
     const REST_MS = 400;
+    // These durations are for the default speed; the Speed setting scales them
+    // (2x speed = twice as fast a fade).
     let ending: { elapsed: number; snapshot: HTMLCanvasElement | null } | null =
       null;
     const reducedMotion =
@@ -127,6 +142,7 @@ export default function SoulTree({
         Math.max(1, Math.min(cssW / 700, cssH / 450)),
       );
       world = { maxX: cssW / 2 / patchSize, maxY: cssH / patchSize, patchSize };
+      tickScale = Math.min(2, Math.max(1, 2 / patchSize));
 
       // Map NetLogo world coordinates (patches, origin bottom-center, y up) to
       // canvas pixels (origin top-left, y down) with a single transform, so
@@ -216,11 +232,15 @@ export default function SoulTree({
         if (sim.finished) {
           // Hold, fade out, then grow the next tree. "Keep regrowing" reuses
           // the same genes, like NetLogo's regrow-tree.
-          if (advanceEnding(dt))
+          if (advanceEnding((dt * speedRef.current) / DEFAULT_SPEED))
             startTree(regrowRef.current ? sim.params : null);
         } else {
           const p = interactiveRef.current ? pointer : null;
-          for (let i = 0; i < speedRef.current && !sim.finished; i++) {
+          tickBudget += speedRef.current * tickScale * (dt / FRAME_60HZ);
+          const n = Math.min(Math.floor(tickBudget), MAX_TICKS_PER_FRAME);
+          tickBudget -= n;
+          if (tickBudget > MAX_TICKS_PER_FRAME) tickBudget = 0; // don't build a backlog
+          for (let i = 0; i < n && !sim.finished; i++) {
             sim.tick(pen, stepRef.current, p);
           }
         }
@@ -311,7 +331,10 @@ export default function SoulTree({
       {showControls ? (
         <div className="st-panel">
           <div className="st-row st-header">
-            <a href="/portfolio/">← Back</a>
+            <a href="/">
+              <span className="arrow-left" aria-hidden="true" />
+              Back
+            </a>
             <strong>Soul Tree</strong>
             <button
               type="button"
@@ -341,7 +364,7 @@ export default function SoulTree({
 
           <label className="st-slider">
             <span>
-              Speed <output>{speed} ticks/frame</output>
+              Speed <output>{speed}×</output>
             </span>
             <input
               type="range"

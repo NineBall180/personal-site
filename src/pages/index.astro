@@ -4,7 +4,7 @@ import SoulTree from '../components/SoulTree';
 ---
 
 <Layout showNav={false}>
-  <SoulTree variant="background" initialStepSize={0.15} client:only="react" />
+  <SoulTree variant="background" initialStepSize={0.30} client:only="react" />
 
   <!-- A white frame over the growing tree, styled after the Soul Tree poster. -->
   <main class="frame">
@@ -94,7 +94,10 @@ import SoulTree from '../components/SoulTree';
     margin-left: -0.5rem;
 
     &::after {
-      content: ' ↗';
+      content: '';
+      @include arrow-icon('up-right', 0.55em);
+      // text-shadow doesn't apply to a masked shape; give it the same glow.
+      filter: drop-shadow(0 0 4px #000);
       opacity: 0;
       transition: opacity 0.2s;
     }
