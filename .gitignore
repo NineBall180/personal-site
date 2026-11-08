@@ -7,3 +7,4 @@ dist/
 # Résumé source contains a phone number; keep it out of the (possibly public) repo
 *.tex
 .DS_Store
+original-files/

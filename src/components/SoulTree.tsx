@@ -1,0 +1,395 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  SoulTreeSim,
+  randomTreeParams,
+  WILDCARD_NAMES,
+  type Pen,
+  type TreeParams,
+  type World,
+} from '../lib/soul-tree/sim';
+
+/**
+ * Full-screen Canvas 2D renderer and controls for the Soul Tree simulation.
+ *
+ * How the drawing works: the canvas keeps its pixels between frames, just like
+ * NetLogo's drawing layer. Each animation frame runs a few simulation ticks,
+ * and each tick strokes only the new short segments. The tree is never
+ * redrawn, so cost depends on how many branches are growing, not on how
+ * much has been drawn.
+ */
+
+type Stats = { ticks: number; live: number };
+
+const canvasStyle: React.CSSProperties = {
+  position: 'fixed',
+  inset: 0,
+  width: '100vw',
+  height: '100dvh',
+  display: 'block',
+  background: '#000',
+};
+
+/**
+ * @param variant `full` = the /soul-tree/ page with controls.
+ *   `background` = decorative backdrop (home page): no controls, no pointer
+ *   interaction, and a single static tree for visitors who prefer reduced motion.
+ * @param initialStepSize starting value of the step size (slider on the full page)
+ */
+export default function SoulTree({
+  variant = 'full',
+  initialStepSize = 0.5,
+}: {
+  variant?: 'full' | 'background';
+  initialStepSize?: number;
+}) {
+  const isBackground = variant === 'background';
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  // UI state (drives re-renders)
+  const [stepSize, setStepSize] = useState(initialStepSize);
+  const [speed, setSpeed] = useState(2);
+  const [interactive, setInteractive] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [showControls, setShowControls] = useState(true);
+  const [showInfo, setShowInfo] = useState(false);
+  const [params, setParams] = useState<TreeParams | null>(null);
+  const [stats, setStats] = useState<Stats>({ ticks: 0, live: 0 });
+
+  // Mirrors of UI state that the animation loop reads every frame. Refs (not
+  // state) so changing a slider doesn't restart the loop.
+  const stepRef = useRef(stepSize);
+  const speedRef = useRef(speed);
+  const interactiveRef = useRef(interactive);
+  const pausedRef = useRef(paused);
+  useEffect(() => void (stepRef.current = stepSize), [stepSize]);
+  useEffect(() => void (speedRef.current = speed), [speed]);
+  useEffect(() => void (interactiveRef.current = interactive), [interactive]);
+  useEffect(() => void (pausedRef.current = paused), [paused]);
+
+  // Commands from buttons, picked up by the loop on its next frame.
+  const commandRef = useRef<'new' | 'regrow' | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current!;
+    const ctx = canvas.getContext('2d')!;
+    let world: World = { maxX: 0, maxY: 0, patchSize: 1 };
+    let sim: SoulTreeSim | null = null;
+    let restartAt = 0; // time to start the next tree after one finishes
+    let pointer: { x: number; y: number } | null = null;
+    let lastStats = 0;
+    let frame = 0;
+    const reducedMotion =
+      isBackground &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // The Pen the simulation draws through, implemented with Canvas 2D.
+    const pen: Pen = {
+      line(x0, y0, x1, y1, width, rgba) {
+        ctx.strokeStyle = rgba;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
+      },
+      dot(x, y, diameter, rgba) {
+        ctx.fillStyle = rgba;
+        ctx.beginPath();
+        ctx.arc(x, y, diameter / 2, 0, Math.PI * 2);
+        ctx.fill();
+      },
+    };
+
+    /** Size the canvas to the screen and set up world coordinates. */
+    function fitCanvas() {
+      const cssW = canvas.clientWidth;
+      const cssH = canvas.clientHeight;
+      // Draw at the screen's real pixel density (capped at 2x for speed) so
+      // lines stay crisp on high-DPI displays.
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      // Patch size: about 450 patches tall or 700 wide, whichever is smaller,
+      // so trees come out roughly the size they were in NetLogo.
+      const patchSize = Math.min(
+        4,
+        Math.max(1, Math.min(cssW / 700, cssH / 450)),
+      );
+      world = { maxX: cssW / 2 / patchSize, maxY: cssH / patchSize, patchSize };
+
+      // Map NetLogo world coordinates (patches, origin bottom-center, y up) to
+      // canvas pixels (origin top-left, y down) with a single transform, so
+      // the simulation never has to think about screen coordinates.
+      const k = dpr * patchSize;
+      ctx.setTransform(k, 0, 0, -k, (cssW / 2) * dpr, cssH * dpr);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+    }
+
+    function clear() {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+    }
+
+    function startTree(reuse: TreeParams | null) {
+      clear();
+      const p = reuse ?? randomTreeParams(world);
+      sim = new SoulTreeSim(p, world);
+      restartAt = 0;
+      setParams(p);
+    }
+
+    function loop(now: number) {
+      frame = requestAnimationFrame(loop);
+
+      const cmd = commandRef.current;
+      commandRef.current = null;
+      if (!sim || cmd === 'new') startTree(null);
+      else if (cmd === 'regrow') startTree(sim.params);
+      if (!sim) return;
+
+      if (reducedMotion) {
+        // Draw one whole tree immediately, then leave it still.
+        for (let i = 0; i < 20000 && !sim.finished; i++) {
+          sim.tick(pen, stepRef.current, null);
+        }
+        cancelAnimationFrame(frame);
+        return;
+      }
+
+      if (!pausedRef.current) {
+        if (sim.finished) {
+          // Like the original: pause for a second, then grow a new tree.
+          if (!restartAt) restartAt = now + 1000;
+          else if (now >= restartAt) startTree(null);
+        } else {
+          const p = interactiveRef.current ? pointer : null;
+          for (let i = 0; i < speedRef.current && !sim.finished; i++) {
+            sim.tick(pen, stepRef.current, p);
+          }
+        }
+      }
+
+      // Update the on-screen stats a few times a second, not every frame.
+      if (now - lastStats > 250) {
+        lastStats = now;
+        setStats({ ticks: sim.ticks, live: sim.liveCount });
+      }
+    }
+
+    // Pointer position in world coordinates, for interactive mode.
+    function onPointerMove(e: PointerEvent) {
+      const rect = canvas.getBoundingClientRect();
+      // screen pixels -> patches
+      pointer = {
+        x: (e.clientX - rect.left - rect.width / 2) / world.patchSize,
+        y: (rect.height - (e.clientY - rect.top)) / world.patchSize,
+      };
+    }
+
+    // Resizing clears a canvas, so start a fresh tree at the new size.
+    let resizeTimer = 0;
+    let lastSize = '';
+    function onResize() {
+      clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        const size = `${canvas.clientWidth}x${canvas.clientHeight}`;
+        if (size === lastSize) return;
+        lastSize = size;
+        fitCanvas();
+        commandRef.current = 'new';
+      }, 250);
+    }
+
+    fitCanvas();
+    lastSize = `${canvas.clientWidth}x${canvas.clientHeight}`;
+    frame = requestAnimationFrame(loop);
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerdown', onPointerMove);
+    window.addEventListener('resize', onResize);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(resizeTimer);
+      canvas.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('pointerdown', onPointerMove);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [isBackground]);
+
+  function saveImage() {
+    canvasRef.current?.toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'soul-tree.png';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  }
+
+  function toggleFullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen?.();
+  }
+
+  if (isBackground) {
+    return (
+      <canvas
+        ref={canvasRef}
+        style={{ ...canvasStyle, pointerEvents: 'none' }}
+        aria-hidden="true"
+      />
+    );
+  }
+
+  return (
+    <>
+      <canvas
+        ref={canvasRef}
+        style={{ ...canvasStyle, touchAction: interactive ? 'none' : 'auto' }}
+        aria-label="Soul Tree: a generative tree growing on a black background"
+      />
+
+      {showControls ? (
+        <div className="st-panel">
+          <div className="st-row st-header">
+            <a href="/portfolio/">← Back</a>
+            <strong>Soul Tree</strong>
+            <button
+              type="button"
+              onClick={() => setShowControls(false)}
+              aria-label="Hide controls"
+            >
+              ✕
+            </button>
+          </div>
+
+          <label className="st-slider">
+            <span>
+              Step size <output>{stepSize.toFixed(2)}</output>
+            </span>
+            <input
+              type="range"
+              min={0.1}
+              max={2}
+              step={0.05}
+              value={stepSize}
+              onChange={(e) => setStepSize(Number(e.target.value))}
+            />
+            <small>
+              Smaller = smoother, finer detail. Larger = faster, more angular.
+            </small>
+          </label>
+
+          <label className="st-slider">
+            <span>
+              Speed <output>{speed} ticks/frame</output>
+            </span>
+            <input
+              type="range"
+              min={1}
+              max={30}
+              step={1}
+              value={speed}
+              onChange={(e) => setSpeed(Number(e.target.value))}
+            />
+          </label>
+
+          <label className="st-check">
+            <input
+              type="checkbox"
+              checked={interactive}
+              onChange={(e) => setInteractive(e.target.checked)}
+            />
+            Interactive: branches grow toward your pointer
+          </label>
+
+          <div className="st-row st-buttons">
+            <button type="button" onClick={() => (commandRef.current = 'new')}>
+              New tree
+            </button>
+            <button
+              type="button"
+              onClick={() => (commandRef.current = 'regrow')}
+            >
+              Regrow
+            </button>
+            <button type="button" onClick={() => setPaused((p) => !p)}>
+              {paused ? 'Play' : 'Pause'}
+            </button>
+            <button type="button" onClick={saveImage}>
+              Save PNG
+            </button>
+            <button type="button" onClick={toggleFullscreen}>
+              Fullscreen
+            </button>
+          </div>
+
+          <p className="st-stats">
+            Tick {stats.ticks.toLocaleString()} · {stats.live.toLocaleString()}{' '}
+            growing tips
+          </p>
+
+          <button
+            type="button"
+            className="st-link"
+            onClick={() => setShowInfo((v) => !v)}
+          >
+            {showInfo ? 'Hide' : 'Show'} this tree's genes
+          </button>
+          {showInfo && params && <TreeInfo p={params} />}
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="st-open"
+          onClick={() => setShowControls(true)}
+        >
+          Controls
+        </button>
+      )}
+    </>
+  );
+}
+
+/** The tree's randomized parameters, like the NetLogo model's output window. */
+function TreeInfo({ p }: { p: TreeParams }) {
+  const c = p.initColor;
+  const rows: [string, string][] = [
+    ['Branch angle', `${p.branchAngle}°`],
+    ['Branching chance / tick', `${(p.lambda * 100).toFixed(2)}%`],
+    ['Twistiness', p.randangle.toFixed(2)],
+    ['Grow direction', `${p.growAngle.toFixed(1)}°`],
+    ['Grow direction strength', p.correctionStrength.toFixed(4)],
+    ['Hue variance per branch', `${p.hueVariance}°`],
+    ['Berry hue offset', `${p.berryColorDiff}°`],
+    ['Spiral amount', p.cumulativeAngle.toFixed(2)],
+    ['Trunk strength', p.trunkStrength.toFixed(2)],
+    ['Wildcard', WILDCARD_NAMES[p.wildcard]],
+  ];
+  return (
+    <dl className="st-info">
+      <dt>Trunk color</dt>
+      <dd>
+        <span
+          className="st-swatch"
+          style={{
+            background: `hsl(${c.h} ${Math.max(c.s, 10)}% ${Math.max(c.b / 2, 25)}%)`,
+          }}
+        />
+        HSB {Math.round(c.h)}, {Math.round(c.s)}, {Math.round(c.b)}
+      </dd>
+      {rows.map(([k, v]) => (
+        <div key={k} style={{ display: 'contents' }}>
+          <dt>{k}</dt>
+          <dd>{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}

@@ -1,127 +1,118 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import SoulTree from '../components/SoulTree';
 ---
 
 <Layout showNav={false}>
-  <main class="solid-background">
-    <div class="radial-background-1"></div>
-    <div class="radial-background-2"></div>
+  <SoulTree variant="background" initialStepSize={0.15} client:only="react" />
 
-    <div class="bubbles">
-      <button id="nametag" class="glass-bubble" type="button">
-        <h1>
-          Peter Sergay <span aria-hidden="true">↗</span>
-        </h1>
-      </button>
-      <p class="glass-bubble bio">Peter is a UI designer from upstate NY.</p>
-      <nav class="links">
-        <a class="glass-bubble" href="/resume/">
-          Résumé
-        </a>
-        <a class="glass-bubble" href="/fun-game/">
-          Fun Game
-        </a>
-      </nav>
-    </div>
+  <!-- A white frame over the growing tree, styled after the Soul Tree poster. -->
+  <main class="frame">
+    <header class="title">
+      <h1>Peter Sergay</h1>
+      <p>Software developer &amp; UI designer</p>
+    </header>
+
+    <nav class="links" aria-label="Main">
+      <a href="/portfolio/">Portfolio</a>
+      <a href="/resume/">Résumé</a>
+      <a href="/soul-tree/">Soul Tree</a>
+      <a href="/fun-game/">Fun Game</a>
+    </nav>
+
+    <a class="credit" href="/soul-tree/">
+      Soul Tree by Peter Sergay
+    </a>
   </main>
 </Layout>
 
 <style>
-  main {
-    position: relative;
-    height: 100vh;
-    height: 100dvh;
-    overflow: hidden;
-  }
-
-  .solid-background {
-    background: var(--secondary-color);
-  }
-
-  .radial-background-1,
-  .radial-background-2 {
-    position: absolute;
-    inset: 0;
-    background-repeat: no-repeat;
-    background-size: cover;
-  }
-
-  .radial-background-1 {
-    --gx1: 48%;
-    --gy1: 48%;
-    --stripe-width-1: 6px;
-    background-image: repeating-radial-gradient(
-      circle at var(--gx1) var(--gy1),
-      var(--primary-color),
-      var(--primary-color) var(--stripe-width-1),
-      transparent var(--stripe-width-1),
-      transparent calc(2 * var(--stripe-width-1))
-    );
-  }
-
-  .radial-background-2 {
-    --gx2: 52%;
-    --gy2: 52%;
-    --stripe-width-2: 6px;
-    background-image: repeating-radial-gradient(
-      circle at var(--gx2) var(--gy2),
-      transparent,
-      transparent var(--stripe-width-2),
-      var(--secondary-color) var(--stripe-width-2),
-      var(--secondary-color) calc(2 * var(--stripe-width-2))
-    );
-  }
-
-  .bubbles {
-    position: absolute;
+  .frame {
+    position: fixed;
     left: 50%;
     top: 50%;
-    transform: translate(-50%, -50%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-    z-index: 10;
-    text-align: center;
+    translate: -50% -50%;
+    width: min(30rem, 100vw - 2rem);
+    height: min(44rem, 100dvh - 2rem);
+    border: clamp(8px, 1.2vw, 14px) solid #fff;
+    padding: clamp(1rem, 4vw, 2rem);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    color: #fff;
   }
 
-  .glass-bubble {
-    display: inline-block;
-    user-select: none;
-    cursor: pointer;
-    border: 0;
-    font: inherit;
-    color: var(--ink);
-    text-decoration: none;
-    background:
-      radial-gradient(ellipse at center, white 0%, transparent 100%),
-      rgb(255 255 255 / 0.1);
-    border-radius: 30px;
-    padding: 20px;
+  /* Layered black glow around the letters keeps text readable over bright
+     branches without hiding the tree behind solid boxes. */
+  .frame {
+    text-shadow:
+      0 0 2px #000,
+      0 0 6px #000,
+      0 0 12px #000,
+      0 0 24px #000;
   }
 
-  #nametag h1 {
+  .title {
+    justify-self: end;
+    text-align: right;
+    padding: 0.25rem 0.75rem;
+  }
+
+  .title h1 {
     margin: 0;
-    font-size: 23px;
-    white-space: nowrap;
+    font-size: clamp(2.5rem, 9vw, 3.75rem);
+    font-weight: 400;
+    line-height: 1.05;
   }
 
-  .bio {
-    margin: 0;
-    cursor: default;
+  .title p {
+    margin: 0.25rem 0 0;
+    font-size: clamp(1.1rem, 4vw, 1.5rem);
   }
 
   .links {
+    grid-row: 3;
     display: flex;
-    gap: 1rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
   }
 
   .links a {
-    font-weight: 700;
-    padding: 12px 20px;
+    font-size: clamp(1.6rem, 6vw, 2.25rem);
+    line-height: 1.2;
+    text-decoration: none;
+    padding: 0 0.5rem;
+    margin-left: -0.5rem;
+  }
+
+  .links a::after {
+    content: ' ↗';
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .links a:hover,
+  .links a:focus-visible {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.15em;
+  }
+
+  .links a:hover::after,
+  .links a:focus-visible::after {
+    opacity: 1;
+  }
+
+  .credit {
+    position: absolute;
+    right: clamp(1rem, 4vw, 2rem);
+    bottom: clamp(0.5rem, 2vw, 1rem);
+    font-size: 0.8rem;
+    text-decoration: none;
+    opacity: 0.85;
+  }
+
+  .credit:hover {
+    text-decoration: underline;
   }
 </style>
-
-<script>
-  import '../scripts/home';
-</script>

@@ -1,8 +1,17 @@
+/* Dark theme for the whole site, matching the Soul Tree's black background. */
 :root {
-  --primary-color: rgb(255 0 0);
-  --secondary-color: rgb(0 191 255);
-  --ink: #111;
-  --font: Optima, Segoe, 'Segoe UI', Candara, Calibri, Arial, sans-serif;
+  --primary-color: rgb(255, 0, 0);
+  --secondary-color: rgb(0, 191, 255);
+  --bg: #000;
+  --ink: #ececec;
+  --muted: #a8a8a8;
+  --font: 'Arsenal', 'Segoe UI', Candara, Calibri, Arial, sans-serif;
+  /* Tells the browser to use dark built-in controls (buttons, scrollbars, sliders). */
+  color-scheme: dark;
+}
+
+html {
+  background: var(--bg);
 }
 
 *,
@@ -15,6 +24,7 @@ body {
   margin: 0;
   font-family: var(--font);
   color: var(--ink);
+  background: var(--bg);
   line-height: 1.6;
 }
 
@@ -27,6 +37,10 @@ h3 {
 
 a {
   color: inherit;
+}
+
+button {
+  font: inherit;
 }
 
 .page {

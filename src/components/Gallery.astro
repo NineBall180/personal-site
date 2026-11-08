@@ -1,0 +1,112 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { assetFor, type PortfolioImage } from '../data/portfolio';
+
+interface Props {
+  items: PortfolioImage[];
+  /** Fallback alt text for untitled images */
+  label: string;
+}
+
+const { items, label } = Astro.props;
+
+const entries = await Promise.all(
+  items.map(async (item, i) => {
+    const alt = item.title ?? `${label} ${i + 1}`;
+    if (item.gif) {
+      const src = `/portfolio/${item.file}`;
+      return {
+        item,
+        alt,
+        full: src,
+        gifSrc: src,
+        w: item.width ?? 1000,
+        h: item.height ?? 1000,
+      };
+    }
+    const asset = assetFor(item.file);
+    const w = Math.min(asset.width, 1920);
+    const full = await getImage({ src: asset, width: w, format: 'webp' });
+    const h = Math.round((asset.height * w) / asset.width);
+    return { item, alt, full: full.src, asset, w, h };
+  }),
+);
+---
+
+<ul class="gallery">
+  {entries.map(({ item, alt, full, asset, gifSrc, w, h }) => (
+    <li>
+      <a
+        href={full}
+        class="gallery-link"
+        data-width={w}
+        data-height={h}
+        data-title={item.title ?? ''}
+        data-description={item.description ?? ''}
+        data-alt={alt}
+      >
+        {asset ? (
+          <Image
+            src={asset}
+            alt={alt}
+            widths={[480, 800, 1200]}
+            sizes="(max-width: 860px) 100vw, (max-width: 1290px) 50vw, (max-width: 1720px) 33vw, 25vw"
+            format="webp"
+            loading="lazy"
+          />
+        ) : (
+          <img
+            src={gifSrc}
+            alt={alt}
+            width={item.width}
+            height={item.height}
+            loading="lazy"
+            decoding="async"
+          />
+        )}
+      </a>
+      {item.title && <p class="caption">{item.title}</p>}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .gallery {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    /* Each column is at least 25rem wide, up to 4 columns on very wide screens. */
+    columns: 4 25rem;
+    column-gap: 1rem;
+  }
+
+  .gallery li {
+    break-inside: avoid;
+    margin-bottom: 1rem;
+  }
+
+  .gallery-link {
+    display: block;
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+
+  .gallery-link img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: transform 0.3s ease;
+  }
+
+  .gallery-link:hover img,
+  .gallery-link:focus-visible img {
+    transform: scale(1.03);
+  }
+
+  .caption {
+    margin: 0.35rem 0 0;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+</style>
