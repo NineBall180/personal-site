@@ -1,7 +1,7 @@
 /* Dark theme for the whole site, matching the Soul Tree's black background. */
 :root {
-  --primary-color: rgb(255, 0, 0);
-  --secondary-color: rgb(0, 191, 255);
+  --primary-color: rgb(56, 131, 78);
+  --secondary-color: rgb(168, 168, 168);
   --bg: #000;
   --ink: #ececec;
   --muted: #a8a8a8;

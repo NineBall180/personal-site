@@ -17,7 +17,6 @@ import SoulTree from '../components/SoulTree';
       <a href="/portfolio/">Portfolio</a>
       <a href="/resume/">Résumé</a>
       <a href="/soul-tree/">Soul Tree</a>
-      <a href="/fun-game/">Fun Game</a>
     </nav>
 
     <a class="credit" href="/soul-tree/">
@@ -26,7 +25,9 @@ import SoulTree from '../components/SoulTree';
   </main>
 </Layout>
 
-<style>
+<style lang="scss">
+  @use '../styles/mixins' as *;
+
   .frame {
     position: fixed;
     left: 50%;
@@ -55,7 +56,7 @@ import SoulTree from '../components/SoulTree';
       0 0 12px #000,
       0 0 24px #000,
       0 0 48px #000;
-    
+
     box-shadow: inset 0 0 32px #000;
   }
 
@@ -86,29 +87,22 @@ import SoulTree from '../components/SoulTree';
   }
 
   .links a {
+    @include hover-underline;
     font-size: clamp(1.6rem, 6vw, 2.25rem);
     line-height: 1.2;
-    text-decoration: none;
     padding: 0 0.5rem;
     margin-left: -0.5rem;
-  }
 
-  .links a::after {
-    content: ' ↗';
-    opacity: 0;
-    transition: opacity 0.2s;
-  }
+    &::after {
+      content: ' ↗';
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
 
-  .links a:hover,
-  .links a:focus-visible {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.15em;
-  }
-
-  .links a:hover::after,
-  .links a:focus-visible::after {
-    opacity: 1;
+    &:hover::after,
+    &:focus-visible::after {
+      opacity: 1;
+    }
   }
 
   .credit {

@@ -18,12 +18,14 @@ import musicImage from '../assets/portfolio/music/music.png';
   description="Graphic design, 3D art, photography, games, music, dance, and acting by Peter Sergay."
 >
   <main class="page portfolio">
-    <h1>Portfolio</h1>
-    <nav class="section-nav" aria-label="Portfolio sections">
-      {sections.map((s) => (
-        <a href={`#${s.id}`}>{s.title}</a>
-      ))}
-    </nav>
+    <header class="portfolio-header">
+      <h1>Portfolio</h1>
+      <nav class="section-nav" aria-label="Portfolio sections">
+        {sections.map((s) => (
+          <a href={`#${s.id}`}>{s.title}</a>
+        ))}
+      </nav>
+    </header>
 
     <section id="graphic-design">
       <h2>Graphic Design &amp; 3D</h2>
@@ -160,7 +162,9 @@ import musicImage from '../assets/portfolio/music/music.png';
   </dialog>
 </Layout>
 
-<style>
+<style lang="scss">
+  @use '../styles/mixins' as *;
+
   /* Full window width so the galleries can use big thumbnails. */
   .portfolio {
     max-width: none;
@@ -173,24 +177,58 @@ import musicImage from '../assets/portfolio/music/music.png';
     max-width: 48rem;
   }
 
+  // Title on the left, section links right-justified on the same line.
+  // On narrow screens the links wrap below the title.
+  .portfolio-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+
+    h1 {
+      margin-block: 0.67em;
+    }
+  }
+
   .section-nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
-  }
+    justify-content: flex-end;
+    gap: 0.25rem 1.5rem;
 
-  .section-nav a {
-    padding: 0.35rem 0.9rem;
-    border: 2px solid var(--secondary-color);
-    border-radius: 999px;
-    text-decoration: none;
-    font-weight: 700;
-  }
+    // Once the links wrap under the title, left-align them with it.
+    @media (max-width: 700px) {
+      justify-content: flex-start;
+    }
 
-  .section-nav a:hover {
-    background: var(--secondary-color);
-    color: #000;
+    // Plain white text with the same hover underline as the home page, plus a
+    // faint "#" (it's an in-page anchor link) that fades in to the left.
+    a {
+      @include hover-underline;
+      position: relative;
+      color: #fff;
+      font-weight: 700;
+
+      &::before {
+        content: '#';
+        position: absolute;
+        right: 100%; // just left of the text, without shifting the layout
+        margin-right: 0.3em;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+
+      &:hover::before,
+      &:focus-visible::before {
+        opacity: 0.4;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--muted);
+        outline-offset: 4px;
+      }
+    }
   }
 
   section {
@@ -212,7 +250,7 @@ import musicImage from '../assets/portfolio/music/music.png';
   .card img {
     width: 100%;
     height: auto;
-    border-radius: 12px;
+    border-radius: var(--border-radius-medium);
   }
 
   .card h3 {
@@ -222,7 +260,7 @@ import musicImage from '../assets/portfolio/music/music.png';
   .music-image img {
     width: min(100%, 400px);
     height: auto;
-    border-radius: 12px;
+    border-radius: var(--border-radius-medium);
   }
 
   #acting .video,
@@ -299,7 +337,7 @@ import musicImage from '../assets/portfolio/music/music.png';
     margin: -1.5rem 0 0 -1.5rem;
     border: 4px solid rgb(255 255 255 / 0.3);
     border-top-color: white;
-    border-radius: 50%;
+    border-radius: var(--border-radius-circle);
     animation: lb-spin 0.8s linear infinite;
     display: none;
   }

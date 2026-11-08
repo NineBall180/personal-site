@@ -18,10 +18,10 @@ const { src, title, aspect = '16 / 9' } = Astro.props;
   ></iframe>
 </div>
 
-<style>
+<style lang="scss">
   .video {
     width: 100%;
-    border-radius: 12px;
+    border-radius: var(--border-radius-medium);
     overflow: hidden;
     background: #000;
   }

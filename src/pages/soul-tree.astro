@@ -14,7 +14,7 @@ import SoulTree from '../components/SoulTree';
   </main>
 </Layout>
 
-<style is:global>
+<style is:global lang="scss">
   /* Full-screen canvas page: no scrolling, black behind everything. */
   html,
   body {
@@ -41,7 +41,7 @@ import SoulTree from '../components/SoulTree';
     background: rgb(20 20 20 / 0.82);
     backdrop-filter: blur(6px);
     border: 1px solid rgb(255 255 255 / 0.15);
-    border-radius: 14px;
+    border-radius: var(--border-radius-large);
   }
 
   .st-panel {
@@ -81,7 +81,7 @@ import SoulTree from '../components/SoulTree';
     color: inherit;
     background: rgb(255 255 255 / 0.1);
     border: 1px solid rgb(255 255 255 / 0.2);
-    border-radius: 8px;
+    border-radius: var(--border-radius-small);
     padding: 0.3rem 0.65rem;
     cursor: pointer;
   }
@@ -160,7 +160,7 @@ import SoulTree from '../components/SoulTree';
     display: inline-block;
     width: 0.8em;
     height: 0.8em;
-    border-radius: 50%;
+    border-radius: var(--border-radius-circle);
     margin-right: 0.35em;
     vertical-align: -0.05em;
   }

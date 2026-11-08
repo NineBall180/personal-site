@@ -1,0 +1,88 @@
+// Global styles and design tokens, imported once by src/layouts/Layout.astro.
+//
+// Tokens are CSS custom properties (not SCSS $variables) so they work
+// everywhere: in .astro <style lang="scss"> blocks, plain CSS, and React
+// inline styles via `var(--name)`.
+
+// Dark theme for the whole site, matching the Soul Tree's black background.
+:root {
+  // Brand colors
+  --primary-color: rgb(255, 225, 93);
+  --secondary-color: rgb(0, 191, 255);
+
+  // Surfaces and text
+  --bg: #000;
+  --surface: #141414; // raised controls (buttons, chips)
+  --surface-hover: #222;
+  --border: #2e2e2e;
+  --border-strong: #4a4a4a;
+  --ink: #ececec;
+  --muted: #a8a8a8;
+
+  // Corner radii
+  --border-radius-small: 8px; // buttons, inputs
+  --border-radius-medium: 12px; // images, videos, cards
+  --border-radius-large: 16px; // panels, dialogs
+  --border-radius-pill: 999px; // fully rounded ends
+  --border-radius-circle: 50%;
+
+  --font: 'Arsenal', 'Segoe UI', Candara, Calibri, Arial, sans-serif;
+
+  // Tells the browser to use dark built-in controls (buttons, scrollbars, sliders).
+  color-scheme: dark;
+}
+
+html {
+  background: var(--bg);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+}
+
+.page {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding: 1rem;
+  font-weight: 700;
+
+  a {
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

@@ -1,0 +1,18 @@
+// Shared SCSS mixins. Use in a component with:
+//   <style lang="scss">
+//     @use '../styles/mixins' as *;
+//     a { @include hover-underline; }
+//   </style>
+
+// The site's link underline: hidden until hover or keyboard focus, then a
+// 2px underline sitting just below the text.
+@mixin hover-underline {
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.15em;
+  }
+}

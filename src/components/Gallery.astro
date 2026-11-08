@@ -70,7 +70,7 @@ const entries = await Promise.all(
   ))}
 </ul>
 
-<style>
+<style lang="scss">
   .gallery {
     list-style: none;
     padding: 0;
@@ -87,7 +87,7 @@ const entries = await Promise.all(
 
   .gallery-link {
     display: block;
-    border-radius: 12px;
+    border-radius: var(--border-radius-medium);
     overflow: hidden;
     cursor: zoom-in;
   }
