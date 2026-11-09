@@ -1,4 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import '../styles/soul-tree-controls.scss';
+import {
+  CONTROLS_OPEN_CLASS,
+  OPEN_CONTROLS_EVENT,
+} from '../lib/soul-tree/events';
 import {
   SoulTreeSim,
   randomTreeParams,
@@ -32,20 +37,17 @@ const canvasStyle: React.CSSProperties = {
 };
 
 /**
- * @param variant `full` = the /soul-tree/ page with controls.
- *   `background` = decorative backdrop (home page): no controls, no pointer
- *   interaction, and a single static tree for visitors who prefer reduced motion.
- * @param initialStepSize starting value of the step size (slider on the full page)
+ * Full-screen Soul Tree with a collapsible control panel in the bottom-left.
+ * @param initialStepSize starting value of the step size slider
  */
 export default function SoulTree({
-  variant = 'full',
   initialStepSize = 0.5,
 }: {
-  variant?: 'full' | 'background';
   initialStepSize?: number;
 }) {
-  const isBackground = variant === 'background';
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const openButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   // UI state (drives re-renders)
   const [stepSize, setStepSize] = useState(initialStepSize);
@@ -53,8 +55,9 @@ export default function SoulTree({
   const [interactive, setInteractive] = useState(false);
   const [paused, setPaused] = useState(false);
   const [regrow, setRegrow] = useState(false);
-  const [showControls, setShowControls] = useState(true);
+  const [showControls, setShowControls] = useState(false);
   const [showInfo, setShowInfo] = useState(false);
+  const [showAbout, setShowAbout] = useState(false);
   const [params, setParams] = useState<TreeParams | null>(null);
   const [stats, setStats] = useState<Stats>({ ticks: 0, live: 0 });
 
@@ -73,6 +76,33 @@ export default function SoulTree({
 
   // Commands from buttons, picked up by the loop on its next frame.
   const commandRef = useRef<'new' | null>(null);
+
+  // Tell the page whether the panel is open, close it with Escape, and move
+  // keyboard focus into / back out of the panel.
+  const firstRender = useRef(true);
+  useEffect(() => {
+    document.body.classList.toggle(CONTROLS_OPEN_CLASS, showControls);
+    if (firstRender.current) {
+      firstRender.current = false;
+    } else if (showControls) {
+      closeButtonRef.current?.focus();
+    } else {
+      openButtonRef.current?.focus();
+    }
+    if (!showControls) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowControls(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showControls]);
+
+  // Let the page open the panel (e.g. the home page's "Play with Soul Tree").
+  useEffect(() => {
+    const open = () => setShowControls(true);
+    window.addEventListener(OPEN_CONTROLS_EVENT, open);
+    return () => window.removeEventListener(OPEN_CONTROLS_EVENT, open);
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current!;
@@ -104,9 +134,11 @@ export default function SoulTree({
     // (2x speed = twice as fast a fade).
     let ending: { elapsed: number; snapshot: HTMLCanvasElement | null } | null =
       null;
-    const reducedMotion =
-      isBackground &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Visitors who prefer reduced motion see each tree drawn all at once, and
+    // trees don't cycle on their own (New tree still works).
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
 
     // The Pen the simulation draws through, implemented with Canvas 2D.
     const pen: Pen = {
@@ -220,11 +252,9 @@ export default function SoulTree({
       if (!sim) return;
 
       if (reducedMotion) {
-        // Draw one whole tree immediately, then leave it still.
         for (let i = 0; i < 20000 && !sim.finished; i++) {
           sim.tick(pen, stepRef.current, null);
         }
-        cancelAnimationFrame(frame);
         return;
       }
 
@@ -291,7 +321,7 @@ export default function SoulTree({
       canvas.removeEventListener('pointerdown', onPointerMove);
       window.removeEventListener('resize', onResize);
     };
-  }, [isBackground]);
+  }, []);
 
   function saveImage() {
     canvasRef.current?.toBlob((blob) => {
@@ -310,16 +340,6 @@ export default function SoulTree({
     else document.documentElement.requestFullscreen?.();
   }
 
-  if (isBackground) {
-    return (
-      <canvas
-        ref={canvasRef}
-        style={{ ...canvasStyle, pointerEvents: 'none' }}
-        aria-hidden="true"
-      />
-    );
-  }
-
   return (
     <>
       <canvas
@@ -329,21 +349,31 @@ export default function SoulTree({
       />
 
       {showControls ? (
-        <div className="st-panel">
+        <div className="st-panel" role="region" aria-label="Soul Tree controls">
           <div className="st-row st-header">
-            <a href="/">
-              <span className="arrow-left" aria-hidden="true" />
-              Back
-            </a>
             <strong>Soul Tree</strong>
             <button
               type="button"
+              className="st-about-toggle"
+              onClick={() => setShowAbout((v) => !v)}
+              aria-expanded={showAbout}
+              aria-controls="st-about"
+              aria-label="About Soul Tree"
+              title="About Soul Tree"
+            >
+              i
+            </button>
+            <button
+              ref={closeButtonRef}
+              type="button"
               onClick={() => setShowControls(false)}
-              aria-label="Hide controls"
+              aria-label="Close Soul Tree controls"
             >
               ✕
             </button>
           </div>
+
+          {showAbout && <About />}
 
           <label className="st-slider">
             <span>
@@ -425,14 +455,42 @@ export default function SoulTree({
         </div>
       ) : (
         <button
+          ref={openButtonRef}
           type="button"
           className="st-open"
           onClick={() => setShowControls(true)}
         >
-          Controls
+          Soul Tree Controls
         </button>
       )}
     </>
+  );
+}
+
+/** Background on the project, shown from the panel's "i" button. */
+function About() {
+  return (
+    <section id="st-about" className="st-about" aria-label="About Soul Tree">
+      <p>
+        I first built Soul Tree in NetLogo as a
+        <a href="https://www.linkedin.com/feed/update/urn:li:activity:6933564920173146112/">
+          projection art piece  for
+          Middlebury College's Nocturne Festival
+        </a>
+        , where I used my laptop and a
+        school projector to paint it onto the walls of Middlebury Chapel.
+      </p>
+      <p>
+        Each branch is a little independent agent. Branches grow upward, split
+        into new branches, and eventually stop and bloom into a berry. Every
+        tree gets its own random set of genes (see "Show this tree's genes"), so
+        no two trees ever come out the same.
+      </p>
+      <p>
+        This version is a port of the original NetLogo model to the web, drawn
+        with the HTML Canvas API.
+      </p>
+    </section>
   );
 }
 

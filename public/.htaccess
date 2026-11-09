@@ -7,4 +7,7 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 # The old WordPress blog was removed; send old links to the home page
 RewriteRule ^blog(/.*)?$ / [L,R=301]
 
+# Soul Tree moved from /soul-tree/ onto the home page
+RewriteRule ^soul-tree/?$ / [L,R=301]
+
 ErrorDocument 404 /404.html

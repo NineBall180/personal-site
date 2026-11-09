@@ -4,9 +4,10 @@ import SoulTree from '../components/SoulTree';
 ---
 
 <Layout showNav={false}>
-  <SoulTree variant="background" initialStepSize={0.5} client:only="react" />
+  <SoulTree initialStepSize={0.5} client:only="react" />
 
-  <!-- A white frame over the growing tree, styled after the Soul Tree poster. -->
+  <!-- A white frame over the growing tree, styled after the Soul Tree poster.
+       Fades out while the Soul Tree controls are open. -->
   <main class="frame">
     <header class="title">
       <h1>Peter Sergay</h1>
@@ -16,14 +17,23 @@ import SoulTree from '../components/SoulTree';
     <nav class="links" aria-label="Main">
       <a href="/portfolio/">Portfolio</a>
       <a href="/resume/">Résumé</a>
-      <a href="/soul-tree/">Soul Tree</a>
     </nav>
 
-    <a class="credit" href="/soul-tree/">
-      Soul Tree by Peter Sergay
-    </a>
+    <button type="button" class="credit" id="play-soul-tree">
+      Play with Soul Tree
+    </button>
   </main>
 </Layout>
+
+<script>
+  import { OPEN_CONTROLS_EVENT } from '../lib/soul-tree/events';
+
+  // Open the Soul Tree controls; the frame fades out on its own once the
+  // panel is open (see the .soul-tree-controls-open rule below).
+  document.getElementById('play-soul-tree')?.addEventListener('click', () => {
+    window.dispatchEvent(new Event(OPEN_CONTROLS_EVENT));
+  });
+</script>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
@@ -31,20 +41,32 @@ import SoulTree from '../components/SoulTree';
   .frame {
     position: fixed;
     left: 50%;
-    top: 50%;
+    // Nudged up and shortened so the "Soul Tree Controls" button in the
+    // bottom-left corner never covers the links on small screens.
+    top: calc(50% - 1.5rem);
     translate: -50% -50%;
     width: min(30rem, 100vw - 2rem);
-    height: min(44rem, 100dvh - 2rem);
+    height: min(44rem, 100dvh - 6rem);
     border: clamp(8px, 1.2vw, 14px) solid #fff;
     padding: clamp(1rem, 4vw, 2rem);
     display: grid;
     grid-template-rows: auto 1fr auto;
     color: #fff;
+
+    // Fade back in when the controls close.
+    transition:
+      opacity 0.4s ease,
+      visibility 0s linear 0s;
   }
 
-  /* TEMP: white backdrop for tuning text-shadows. Remove before committing. */
-  .frame {
-    /* background-color: rgb(124, 124, 124); */
+  // While the Soul Tree controls are open, show only the tree. `visibility`
+  // flips after the fade so the hidden links can't be clicked or tabbed to.
+  :global(body.soul-tree-controls-open) .frame {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.4s ease,
+      visibility 0s linear 0.4s;
   }
 
   /* Layered black glow around the letters keeps text readable over bright
@@ -109,15 +131,24 @@ import SoulTree from '../components/SoulTree';
   }
 
   .credit {
+    @include hover-underline;
     position: absolute;
     right: clamp(1rem, 4vw, 2rem);
     bottom: clamp(0.5rem, 2vw, 1rem);
+    margin: 0;
+    padding: 0;
+    // reset button styles so it looks like the text it replaced
+    background: none;
+    border: 0;
+    color: inherit;
     font-size: 0.8rem;
-    text-decoration: none;
+    text-shadow: inherit;
+    cursor: pointer;
     opacity: 0.85;
-  }
 
-  .credit:hover {
-    text-decoration: underline;
+    &:hover,
+    &:focus-visible {
+      opacity: 1;
+    }
   }
 </style>

@@ -16,7 +16,7 @@ npm run build    # outputs static files to dist/
 
 ## Project layout
 
-- `src/pages/`: each file is a route (`soul-tree.astro` → `/soul-tree/`)
+- `src/pages/`: each file is a route (`portfolio.astro` → `/portfolio/`)
 - `src/styles/global.scss`: global styles and shared design tokens (colors, `--border-radius-*`). Component styles use `<style lang="scss">`.
 - `src/components/`: React components; mount them in a page with `client:only="react"` for fully interactive apps
 - `src/layouts/Layout.astro`: shared `<head>` and nav
