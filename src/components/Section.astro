@@ -1,0 +1,77 @@
+---
+// A collapsible portfolio section, built on the native <details>/<summary>
+// element: keyboard and screen-reader accessible with no JavaScript.
+// Starts open; the heading is the toggle.
+interface Props {
+  id: string;
+  title: string;
+}
+
+const { id, title } = Astro.props;
+---
+
+<details id={id} class="pf-section" open>
+  <summary>
+    <h2>{title}</h2>
+    <span class="chevron" aria-hidden="true"></span>
+  </summary>
+  <div class="pf-section-body">
+    <slot />
+  </div>
+</details>
+
+<style lang="scss">
+  .pf-section {
+    scroll-margin-top: 1rem;
+    margin-top: 3rem;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 2px solid var(--primary-color);
+    cursor: pointer;
+    list-style: none; // hide the default triangle (Firefox, Chrome)
+
+    &::-webkit-details-marker {
+      display: none; // hide the default triangle (Safari)
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--muted);
+      outline-offset: 4px;
+    }
+
+    h2 {
+      margin: 0.83em 0 0;
+    }
+  }
+
+  // Chevron: points down when open, right when collapsed.
+  .chevron {
+    flex: none;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin: 0.83em 0.4rem 0 0;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 0.2s ease;
+    opacity: 0.7;
+  }
+
+  .pf-section[open] .chevron {
+    transform: rotate(45deg);
+  }
+
+  summary:hover .chevron {
+    opacity: 1;
+  }
+
+  .pf-section-body {
+    padding-top: 0.5rem;
+  }
+</style>

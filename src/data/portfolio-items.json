@@ -1,6 +1,7 @@
 {
   "graphic-design": [
     {
+      "hidden": true,
       "file": "graphic-design/fire-tree.png",
       "title": "Fire Tree",
       "description": "I started modeling a tree with complicated roots but the roots ended up looking bad so I added a reflective base for the tree to sit on. I liked how the tree looked with orange light and added the hanging urn and fire particles to emphasize the \"heat\" of the image."
@@ -15,15 +16,18 @@
       "description": "I was experimenting with modeling figures with abstract, geometric faces and antlers and I liked how this model turned out. I posed it to sit cross-legged on a cube with its head cocked to the side."
     },
     {
+      "title": "Ribbon tube coaster",
       "file": "graphic-design/graphic-design-01.gif",
       "gif": true,
       "width": 260,
       "height": 260
     },
     {
+      "title": "Alien landscape",
       "file": "graphic-design/graphic-design-02.png"
     },
     {
+      "hidden": true,
       "file": "graphic-design/gold-genius.png",
       "title": "Gold \"Genius\"",
       "description": "This was originally white text on a blue background. I added white highlights to the edges of the letters, colored them gold, and added exaggerated twinkles to make it gold and luxury-feeling."
@@ -95,6 +99,7 @@
       "description": "I made this in 9th grade for my Science Olympiad team when we needed a shirt design. I purposely made the text huge and easily readable to make our team stand out. I also made the second \"F\" drip like a pipette and added a planet to make the logo more sciency."
     },
     {
+      "hidden": true,
       "file": "graphic-design/romeo-and-juliet-alternate-cover.png",
       "title": "Romeo and Juliet Alternate Cover",
       "description": "I made this for an English project. I added sharp accents to the letters and used the implements Romeo and Juliet used to kill themselves as the main focus of the cover to emphasize the dramatic irony of the play. Before even opening the book, the reader sees how R and J will die."
@@ -108,6 +113,7 @@
       "height": 1000
     },
     {
+      "hidden": true,
       "file": "graphic-design/optimal.png",
       "title": "\"Optimal\"",
       "description": "I typed \"OPTIMA\" with the font Optima and decided to make it say \"OPTIMAL\" instead. I added a horizontal wavy effect to the letters and drew two purple to white gradient stripes."
@@ -121,15 +127,19 @@
       "height": 720
     },
     {
+      "title": "Bloodmobile jewel render",
       "file": "graphic-design/graphic-design-04.png"
     },
     {
+      "title": "Bloodmobile lake render",
       "file": "graphic-design/graphic-design-05.jpg"
     },
     {
+      "title": "Figure kicking glowing ball",
       "file": "graphic-design/graphic-design-06.png"
     },
     {
+      "title": "Devils in DISCuise Ultimate Frisbee shirt",
       "file": "graphic-design/graphic-design-07.png"
     }
   ],

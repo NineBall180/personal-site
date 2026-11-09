@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import Gallery from '../components/Gallery.astro';
 import VideoEmbed from '../components/VideoEmbed.astro';
+import Section from '../components/Section.astro';
 import {
   sections,
   graphicDesign,
@@ -27,18 +28,15 @@ import musicImage from '../assets/portfolio/music/music.png';
       </nav>
     </header>
 
-    <section id="graphic-design">
-      <h2>Graphic Design &amp; 3D</h2>
+    <Section id="graphic-design" title="Graphic Design & 3D">
       <Gallery items={graphicDesign} label="Graphic design piece" />
-    </section>
+    </Section>
 
-    <section id="dance-photography">
-      <h2>Dance Photography</h2>
+    <Section id="dance-photography" title="Dance Photography">
       <Gallery items={dancePhotography} label="Dance photograph" />
-    </section>
+    </Section>
 
-    <section id="game-design">
-      <h2>Game Design</h2>
+    <Section id="game-design" title="Game Design">
       <p>Some of the game design projects I've worked on.</p>
       <div class="cards">
         <article class="card">
@@ -78,10 +76,9 @@ import musicImage from '../assets/portfolio/music/music.png';
           </p>
         </article>
       </div>
-    </section>
+    </Section>
 
-    <section id="music">
-      <h2>Music</h2>
+    <Section id="music" title="Music">
       <p>
         My music portfolio can be found{' '}
         <a href="https://soundcloud.com/bloodmobile726">
@@ -99,10 +96,9 @@ import musicImage from '../assets/portfolio/music/music.png';
           loading="lazy"
         />
       </a>
-    </section>
+    </Section>
 
-    <section id="dance">
-      <h2>Dance</h2>
+    <Section id="dance" title="Dance">
       <div class="cards">
         <article class="card">
           <VideoEmbed
@@ -131,15 +127,14 @@ import musicImage from '../assets/portfolio/music/music.png';
           </p>
         </article>
       </div>
-    </section>
+    </Section>
 
-    <section id="acting">
-      <h2>Acting</h2>
+    <Section id="acting" title="Acting">
       <VideoEmbed
         src="https://www.youtube-nocookie.com/embed/lHSf9RJlSRM"
         title="Acting reel"
       />
-    </section>
+    </Section>
   </main>
 
   <dialog id="lightbox" aria-label="Image viewer">
@@ -175,7 +170,8 @@ import musicImage from '../assets/portfolio/music/music.png';
   }
 
   /* Keep running text at a comfortable line length. */
-  .portfolio section > p,
+  // .pf-section-body lives in Section.astro, so it's matched with :global()
+  :global(.pf-section-body) > p,
   .card p {
     max-width: 48rem;
   }
@@ -232,16 +228,6 @@ import musicImage from '../assets/portfolio/music/music.png';
         outline-offset: 4px;
       }
     }
-  }
-
-  section {
-    scroll-margin-top: 1rem;
-    margin-top: 3rem;
-  }
-
-  h2 {
-    padding-bottom: 0.25rem;
-    border-bottom: 2px solid var(--primary-color);
   }
 
   .cards {
@@ -397,6 +383,25 @@ import musicImage from '../assets/portfolio/music/music.png';
 </style>
 
 <script>
+  // Jumping to a section (top links, or a #hash in the URL) opens it if it
+  // was collapsed.
+  function openSectionFromHash() {
+    const target = location.hash && document.querySelector(location.hash);
+    if (target instanceof HTMLDetailsElement && !target.open) {
+      target.open = true;
+      target.scrollIntoView();
+    }
+  }
+  openSectionFromHash();
+  window.addEventListener('hashchange', openSectionFromHash);
+  // Clicking the same link twice doesn't fire hashchange, so handle clicks too.
+  document.querySelectorAll<HTMLAnchorElement>('.section-nav a').forEach((a) =>
+    a.addEventListener('click', () => {
+      const target = document.querySelector(a.hash);
+      if (target instanceof HTMLDetailsElement) target.open = true;
+    }),
+  );
+
   const dialog = document.querySelector<HTMLDialogElement>('#lightbox')!;
   const img = dialog.querySelector('img')!;
   const stage = dialog.querySelector<HTMLElement>('.lb-stage')!;

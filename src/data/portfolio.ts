@@ -7,6 +7,7 @@ import items from './portfolio-items.json';
 // as-is, because image optimization would drop the animation.
 
 export type PortfolioImage = {
+  hidden?: boolean;
   file: string;
   title?: string;
   description?: string;
@@ -26,7 +27,9 @@ export function assetFor(file: string): ImageMetadata {
   return mod.default;
 }
 
-export const graphicDesign: PortfolioImage[] = items['graphic-design'];
+export const graphicDesign: PortfolioImage[] = items['graphic-design'].filter(
+  (item) => !item.hidden,
+);
 export const dancePhotography: PortfolioImage[] = items['dance-photography'];
 export const monomerMenagerie: PortfolioImage = items.games[0];
 
