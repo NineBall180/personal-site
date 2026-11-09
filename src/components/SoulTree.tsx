@@ -472,8 +472,8 @@ function About() {
   return (
     <section id="st-about" className="st-about" aria-label="About Soul Tree">
       <p>
-        I first built Soul Tree in NetLogo as a
-        <a href="https://www.linkedin.com/feed/update/urn:li:activity:6933564920173146112/">
+        I first built Soul Tree in NetLogo as a <a
+          href="https://www.linkedin.com/feed/update/urn:li:activity:6933564920173146112/">
           projection art piece  for
           Middlebury College's Nocturne Festival
         </a>
