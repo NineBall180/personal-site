@@ -27,7 +27,12 @@ jobs:
       # Uploads only files that changed since the last deploy. It tracks what it
       # uploaded in .ftp-deploy-sync-state.json on the server, and only ever
       # deletes files it uploaded itself, so other folders on the host are left alone.
+      #
+      # Connections to shared hosting occasionally time out, so the upload gets
+      # a longer timeout and one automatic retry after a short pause.
       - name: Upload to hosting via FTPS
+        id: upload
+        continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -36,3 +41,20 @@ jobs:
           protocol: ftps
           local-dir: ./dist/
           server-dir: ./
+          timeout: 60000
+
+      - name: Wait before retrying
+        if: steps.upload.outcome == 'failure'
+        run: sleep 30
+
+      - name: Upload to hosting via FTPS (retry)
+        if: steps.upload.outcome == 'failure'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./dist/
+          server-dir: ./
+          timeout: 60000
