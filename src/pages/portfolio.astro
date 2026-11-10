@@ -6,18 +6,24 @@ import VideoEmbed from '../components/VideoEmbed.astro';
 import Section from '../components/Section.astro';
 import {
   sections,
+  showSection,
+  showCard,
   graphicDesign,
   dancePhotography,
   monomerMenagerie,
   assetFor,
 } from '../data/portfolio';
 import musicImage from '../assets/portfolio/music/music.png';
+
+// e.g. "Graphic design and 3D, dance photography, dance, and acting by ..."
+const subjects = sections.map((s) =>
+  s.title.replace('&', 'and').replace(/\b[A-Z][a-z]+/g, (w) => w.toLowerCase()),
+);
+subjects[0] = subjects[0][0].toUpperCase() + subjects[0].slice(1);
+const description = `${subjects.slice(0, -1).join(', ')}, and ${subjects.at(-1)} by Peter Sergay.`;
 ---
 
-<Layout
-  title="Portfolio"
-  description="Graphic design, 3D art, photography, games, music, dance, and acting by Peter Sergay."
->
+<Layout title="Portfolio" description={description}>
   <main class="page portfolio">
     <header class="portfolio-header">
       <h1>Portfolio</h1>
@@ -28,113 +34,135 @@ import musicImage from '../assets/portfolio/music/music.png';
       </nav>
     </header>
 
-    <Section id="graphic-design" title="Graphic Design & 3D">
-      <Gallery items={graphicDesign} label="Graphic design piece" />
-    </Section>
+    {showSection['graphic-design'] && (
+      <Section id="graphic-design" title="Graphic Design & 3D">
+        <Gallery items={graphicDesign} label="Graphic design piece" />
+      </Section>
+    )}
 
-    <Section id="dance-photography" title="Dance Photography">
-      <Gallery items={dancePhotography} label="Dance photograph" />
-    </Section>
+    {showSection['dance-photography'] && (
+      <Section id="dance-photography" title="Dance Photography">
+        <Gallery items={dancePhotography} label="Dance photograph" />
+      </Section>
+    )}
 
-    <Section id="game-design" title="Game Design">
-      <p>Some of the game design projects I've worked on.</p>
-      <div class="cards">
-        <article class="card">
-          <VideoEmbed
-            src="https://www.youtube-nocookie.com/embed/QNc1u9SU7r4"
-            title="Space Castaways gameplay video"
-          />
-          <h3>Space Castaways</h3>
-          <p>
-            "Space Castaways" video game WIP developed with Godot and Blender,
-            two free, open-source game design / asset creation programs. Game
-            OST composed by me.
-          </p>
-        </article>
-        <article class="card">
+    {showSection['game-design'] && (
+      <Section id="game-design" title="Game Design">
+        <p>Some of the game design projects I've worked on.</p>
+        <div class="cards">
+          <article class="card">
+            <VideoEmbed
+              src="https://www.youtube-nocookie.com/embed/QNc1u9SU7r4"
+              title="Space Castaways gameplay video"
+            />
+            <h3>Space Castaways</h3>
+            <p>
+              "Space Castaways" video game WIP developed with Godot and Blender,
+              two free, open-source game design / asset creation programs. Game
+              OST composed by me.
+            </p>
+          </article>
+          <article class="card">
+            <Image
+              src={assetFor(monomerMenagerie.file)}
+              alt="Screenshot of Monomer Menagerie"
+              widths={[600, 1200]}
+              sizes="(max-width: 800px) 100vw, 50vw"
+              format="webp"
+              loading="lazy"
+            />
+            <h3>{monomerMenagerie.title}</h3>
+            <p>
+              I made this with my partner Owen for the 2018 Science Olympiad
+              national competition in Colorado. All contestants were given 50
+              minutes to create a 2-player racing game with the theme
+              "polymerization." Our game won first place. This is a replica of
+              the game I made after Nationals, because we weren't allowed to
+              keep our original game. Enjoy!
+            </p>
+            <p>
+              <a href="https://scratch.mit.edu/projects/224617070/">
+                Play it on Scratch<span class="arrow" aria-hidden="true"></span>
+              </a>
+            </p>
+          </article>
+        </div>
+      </Section>
+    )}
+
+    {showSection['music'] && (
+      <Section id="music" title="Music">
+        <p>
+          My music portfolio can be found{' '}
+          <a href="https://soundcloud.com/bloodmobile726">
+            here<span class="arrow" aria-hidden="true"></span>
+          </a>
+          .
+        </p>
+        <a href="https://soundcloud.com/bloodmobile726" class="music-image">
           <Image
-            src={assetFor(monomerMenagerie.file)}
-            alt="Screenshot of Monomer Menagerie"
-            widths={[600, 1200]}
-            sizes="(max-width: 800px) 100vw, 50vw"
+            src={musicImage}
+            alt="Music portfolio artwork"
+            widths={[400, 800]}
+            sizes="(max-width: 600px) 100vw, 400px"
             format="webp"
             loading="lazy"
           />
-          <h3>{monomerMenagerie.title}</h3>
-          <p>
-            I made this with my partner Owen for the 2018 Science Olympiad
-            national competition in Colorado. All contestants were given 50
-            minutes to create a 2-player racing game with the theme
-            "polymerization." Our game won first place. This is a replica of the
-            game I made after Nationals, because we weren't allowed to keep our
-            original game. Enjoy!
-          </p>
-          <p>
-            <a href="https://scratch.mit.edu/projects/224617070/">
-              Play it on Scratch<span class="arrow" aria-hidden="true"></span>
-            </a>
-          </p>
-        </article>
-      </div>
-    </Section>
-
-    <Section id="music" title="Music">
-      <p>
-        My music portfolio can be found{' '}
-        <a href="https://soundcloud.com/bloodmobile726">
-          here<span class="arrow" aria-hidden="true"></span>
         </a>
-        .
-      </p>
-      <a href="https://soundcloud.com/bloodmobile726" class="music-image">
-        <Image
-          src={musicImage}
-          alt="Music portfolio artwork"
-          widths={[400, 800]}
-          sizes="(max-width: 600px) 100vw, 400px"
-          format="webp"
-          loading="lazy"
+      </Section>
+    )}
+
+    {showSection['dance'] && (
+      <Section id="dance" title="Dance">
+        <div class="cards">
+          <article class="card">
+            <VideoEmbed
+              src="https://player.vimeo.com/video/377912109?dnt=1"
+              title="2019 Newcomers' Dance Piece, Middlebury College"
+            />
+            <p>
+              I was involved in the 2019 Newcomers' Dance Piece at Middlebury
+              College. It was all filmed outside in locations throughout Vermont
+              on silent film. During the performance, my fellow dancers and I
+              made live sound effects to accompany the on-screen action. I also
+              sang solo in the second half of the piece. Director: Tori Lawrence
+            </p>
+          </article>
+          {showCard.puffyDancer && (
+            <article class="card">
+              <VideoEmbed
+                src="https://www.youtube-nocookie.com/embed/-rJIWg0cLzE"
+                title="3D motion capture dance short"
+                aspect="4 / 3"
+              />
+              <p>
+                A 3D CGI motion capture short that I made for my Animation
+                Studio class. A classmate of mine, Marquise Adeleye, provided
+                the dance data, and I created the puffy character and 3D
+                environment in Blender. The song is an original composition of
+                mine.
+              </p>
+            </article>
+          )}
+        </div>
+      </Section>
+    )}
+
+    {showSection['acting'] && (
+      <Section id="acting" title="Acting">
+        <VideoEmbed
+          src="https://www.youtube-nocookie.com/embed/lHSf9RJlSRM"
+          title="Acting reel"
         />
-      </a>
-    </Section>
-
-    <Section id="dance" title="Dance">
-      <div class="cards">
-        <article class="card">
-          <VideoEmbed
-            src="https://player.vimeo.com/video/377912109?dnt=1"
-            title="2019 Newcomers' Dance Piece, Middlebury College"
-          />
-          <p>
-            I was involved in the 2019 Newcomers' Dance Piece at Middlebury
-            College. It was all filmed outside in locations throughout Vermont
-            on silent film. During the performance, my fellow dancers and I made
-            live sound effects to accompany the on-screen action. I also sang
-            solo in the second half of the piece. Director: Tori Lawrence
-          </p>
-        </article>
-        <article class="card">
-          <VideoEmbed
-            src="https://www.youtube-nocookie.com/embed/-rJIWg0cLzE"
-            title="3D motion capture dance short"
-            aspect="4 / 3"
-          />
-          <p>
-            A 3D CGI motion capture short that I made for my Animation Studio
-            class. A classmate of mine, Marquise Adeleye, provided the dance
-            data, and I created the puffy character and 3D environment in
-            Blender. The song is an original composition of mine.
-          </p>
-        </article>
-      </div>
-    </Section>
-
-    <Section id="acting" title="Acting">
-      <VideoEmbed
-        src="https://www.youtube-nocookie.com/embed/lHSf9RJlSRM"
-        title="Acting reel"
-      />
-    </Section>
+        <p>
+          I starred in my friend's short film "Popstar". From the film's
+          description: "In this "rags to rags" story, a determined Columbia
+          University grad does everything he can to become an international
+          superstar. Little does he know, he's going to end up in his parents'
+          basement..."
+        </p>
+      </Section>
+    )}
   </main>
 
   <dialog id="lightbox" aria-label="Image viewer">

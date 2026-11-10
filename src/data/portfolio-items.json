@@ -63,11 +63,13 @@
       "description": "Same procedure for the first shape, but I added a displacement modifier that altered the geometry of the shape to give it a wavy, irregular surface."
     },
     {
+      "hidden": true,
       "file": "graphic-design/sun-hat-mans-house-day.png",
       "title": "Sun Hat Man's House Day",
       "description": "I made a character I named \"Sun Hat Man\" for his distinctive giant hat with ribbons. I cut away the sides of his house to allow one to see inside. The scene is meant to be low-poly (the trees, for example, are just four-sided pyramids)."
     },
     {
+      "hidden": true,
       "file": "graphic-design/sun-hat-mans-house-night.png",
       "title": "Sun Hat Man's House Night",
       "description": "The night version of the previous image. I drew in the moon and stars with GIMP. The scene is meant to be peaceful, with SHM visible inside the house sleeping."
@@ -88,6 +90,8 @@
       "description": "I made the shape of this object with the same Torus Knot plugin I used for the other two shapes. This time, I made a multicolored, shiny metal texture and chose to take an extreme out-of-focus closeup. I also purposely rendered it with a small number of samples to make the final image more grainy."
     },
     {
+      "hidden": true,
+      "title": "Dancing bubble figure",
       "file": "graphic-design/graphic-design-03.gif",
       "gif": true,
       "width": 1000,
@@ -139,6 +143,7 @@
       "file": "graphic-design/graphic-design-06.png"
     },
     {
+      "hidden": true,
       "title": "Devils in DISCuise Ultimate Frisbee shirt",
       "file": "graphic-design/graphic-design-07.png"
     }

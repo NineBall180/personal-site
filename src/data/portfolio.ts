@@ -33,11 +33,25 @@ export const graphicDesign: PortfolioImage[] = items['graphic-design'].filter(
 export const dancePhotography: PortfolioImage[] = items['dance-photography'];
 export const monomerMenagerie: PortfolioImage = items.games[0];
 
-export const sections = [
-  { id: 'graphic-design', title: 'Graphic Design & 3D' },
-  { id: 'dance-photography', title: 'Dance Photography' },
-  { id: 'game-design', title: 'Game Design' },
-  { id: 'music', title: 'Music' },
-  { id: 'dance', title: 'Dance' },
-  { id: 'acting', title: 'Acting' },
+// Set `show` to false to hide a section (and its nav link) without deleting it.
+export const allSections = [
+  { id: 'graphic-design', title: 'Graphic Design & 3D', show: true },
+  { id: 'dance-photography', title: 'Dance Photography', show: true },
+  { id: 'game-design', title: 'Game Design', show: false },
+  { id: 'music', title: 'Music', show: false },
+  { id: 'dance', title: 'Dance', show: true },
+  { id: 'acting', title: 'Acting', show: true },
 ] as const;
+
+export type SectionId = (typeof allSections)[number]['id'];
+
+export const sections = allSections.filter((s) => s.show);
+
+export const showSection = Object.fromEntries(
+  allSections.map((s) => [s.id, s.show]),
+) as Record<SectionId, boolean>;
+
+// Individual cards that can be toggled on and off.
+export const showCard = {
+  puffyDancer: false, // 3D motion capture dance short (Dance section)
+};
