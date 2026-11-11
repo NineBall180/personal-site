@@ -72,6 +72,7 @@ export interface TreeParams {
   initColor: { h: number; s: number; b: number };
   initAlpha: number;
   initPenSize: number;
+  penSizeVariance: number;
 }
 
 /** One growing branch tip (a NetLogo turtle) and its `turtles-own` variables. */
@@ -222,6 +223,7 @@ export function randomTreeParams(
     trunkStrength,
     branchPenSizeCoeff: 0.83 - 0.2 * trunkStrength,
     initPenSize: 11,
+    penSizeVariance: 0,
   };
 }
 
@@ -344,6 +346,12 @@ export class SoulTreeSim {
           t.myAngle +
           sqrtS * (-t.myRandangle / 2 + randomFloat(t.myRandangle)),
         );
+
+        // t.penSize = clamp(
+        //   t.penSize + sqrtS * (-p.penSizeVariance / 2 + randomFloat(p.penSizeVariance)),
+        //   minPen,
+        //   100
+        // );
 
         // steer toward the tree's grow angle (or toward the pointer in interactive mode)
         let correction = p.correctionStrength;
