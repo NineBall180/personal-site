@@ -53,10 +53,33 @@ import SoulTree from '../components/SoulTree';
     grid-template-rows: auto 1fr auto;
     color: #fff;
 
+    // Runs once on page load. `backwards` (not `forwards`) so the animation
+    // lets go of opacity when it ends; otherwise it overrides the fade-out
+    // when the Soul Tree controls open.
+    animation: descend-and-fade-in 1s cubic-bezier(0.4, 1.06, 0.58, 1)
+      backwards;
+
     // Fade back in when the controls close.
     transition:
       opacity 0.4s ease,
       visibility 0s linear 0s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .frame {
+      animation: none;
+    }
+  }
+
+  @keyframes descend-and-fade-in {
+    0% {
+      opacity: 0;
+      translate: -50% -60%;
+    }
+    100% {
+      opacity: 1;
+      translate: -50% -50%;
+    }
   }
 
   // While the Soul Tree controls are open, show only the tree. `visibility`

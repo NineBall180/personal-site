@@ -54,7 +54,7 @@ export interface TreeParams {
   brightVariance: number;
   satVariance: number;
   hueVariance: number;
-  splitCoeff: number;
+  branchPenSizeCoeff: number;
   deathLambdaChange: number;
   berrySizeCoeff: number;
   berrySizeConstant: number;
@@ -179,7 +179,7 @@ export function randomTreeParams(
   const random = (n: number) => Math.floor(rng() * n); // NetLogo `random n` (integer)
   const randomFloat = (n: number) => rng() * n; // NetLogo `random-float n`
 
-  const lambda = 0.002 + randomFloat(0.004);
+  const lambda = 0.002 + randomFloat(0.001);
   const randangle = 2 + randomFloat(11);
   const growAngle = -90 + randomFloat(180);
   const correctionStrength = randomFloat(0.006);
@@ -191,8 +191,8 @@ export function randomTreeParams(
     lambda,
     lambdaChange: 0,
     deathLambdaChange: lambda / 15,
-    berrySizeCoeff: 0.75,
-    berrySizeConstant: 4 / world.patchSize, // 4 pixels
+    berrySizeCoeff: 0,
+    berrySizeConstant: 1 / world.patchSize, // 4 pixels
     randangle,
     randangleChange: 0,
     growAngle,
@@ -207,7 +207,7 @@ export function randomTreeParams(
     ),
     branchGoalAngle: 90,
     wildcard: random(7),
-    cumulativeAngle: 0.2 * Math.max(0, randomFloat(15) - randangle * 0.5),
+    cumulativeAngle: .3 * Math.max(0, randomFloat(15) - randangle * 0.5),
     cumulativeAngleChange: 0,
     maxCumulativeAngle: 5 + randomFloat(5),
     minHeightFraction: 0.05,
@@ -217,11 +217,11 @@ export function randomTreeParams(
     berryColorDiff: random(160),
     brightVariance: 5,
     satVariance: 5,
-    hueVariance: random(40),
-    twoWayHue: 1,
+    hueVariance: -30 + random(60),
+    twoWayHue: 1, // 0 = one-way, 1 = two-way. One-way results in a more noticeable change because the hue can only shift one direction.
     trunkStrength,
-    splitCoeff: 0.82 + lambda - 0.2 * trunkStrength,
-    initPenSize: 9,
+    branchPenSizeCoeff: 0.83 - 0.2 * trunkStrength,
+    initPenSize: 11,
   };
 }
 
@@ -316,9 +316,9 @@ export class SoulTreeSim {
         if (ticks > 300 / s) {
           t.myAngle = clamp(
             t.myAngle +
-              0.01 *
-                s *
-                (-t.myCumulativeAngle / 2 + randomFloat(t.myCumulativeAngle)),
+            0.01 *
+            s *
+            (-t.myCumulativeAngle / 2 + randomFloat(t.myCumulativeAngle)),
             -s * p.maxCumulativeAngle,
             s * p.maxCumulativeAngle,
           );
@@ -341,8 +341,8 @@ export class SoulTreeSim {
         // random jitter
         t.heading = mod360(
           t.heading +
-            t.myAngle +
-            sqrtS * (-t.myRandangle / 2 + randomFloat(t.myRandangle)),
+          t.myAngle +
+          sqrtS * (-t.myRandangle / 2 + randomFloat(t.myRandangle)),
         );
 
         // steer toward the tree's grow angle (or toward the pointer in interactive mode)
@@ -355,7 +355,7 @@ export class SoulTreeSim {
         }
         t.heading = mod360(
           t.heading -
-            s * subtractHeadings(t.heading, t.myGrowAngle) * correction,
+          s * subtractHeadings(t.heading, t.myGrowAngle) * correction,
         );
 
         // wildcards: each tree gets one special growth behavior
@@ -375,7 +375,7 @@ export class SoulTreeSim {
               t.heading -= s * 0.2 * sinD(4 * t.y);
               break;
             case 5: // squiggle based on time
-              t.heading -= s * 0.4 * sinD(2 * s * ticks);
+              t.heading -= s * 0.4 * sinD(s * ticks);
               break;
             case 6: // branches (not the trunk) follow their branch goal angle
               if (!t.isTrunk)
@@ -450,10 +450,10 @@ export class SoulTreeSim {
           child.myBranchGoalAngle = p.branchGoalAngle * (rng() < 0.5 ? -1 : 1);
           child.myHue = mod360(
             t.h -
-              (p.twoWayHue * p.hueVariance) / 2 +
-              randomFloat(p.hueVariance),
+            (p.twoWayHue * p.hueVariance) / 2 +
+            randomFloat(p.hueVariance),
           );
-          child.penSize = Math.max(minPen, t.penSize * p.splitCoeff);
+          child.penSize = Math.max(minPen, t.penSize * p.branchPenSizeCoeff);
           born.push(child);
 
           // the parent acts more like a smaller branch afterward
@@ -463,8 +463,8 @@ export class SoulTreeSim {
           t.myDeathLambda += p.deathLambdaChange;
           t.myHue = clamp(
             t.h -
-              (p.twoWayHue * p.hueVariance) / 2 +
-              randomFloat(p.hueVariance),
+            (p.twoWayHue * p.hueVariance) / 2 +
+            randomFloat(p.hueVariance),
             0,
             360,
           );
@@ -472,7 +472,7 @@ export class SoulTreeSim {
           t.penSize = Math.max(
             minPen,
             t.penSize -
-              (1 - p.trunkStrength) * (t.penSize * (1 - p.splitCoeff)),
+            (1 - p.trunkStrength) * (t.penSize * (1 - p.branchPenSizeCoeff)),
           );
           t.heading = mod360(t.heading - (1 - p.trunkStrength) * splitAngle);
         }
@@ -489,7 +489,7 @@ export class SoulTreeSim {
           t.alpha *= 0.75;
           t.s = clamp(
             t.s - p.satVariance / 2 + randomFloat(p.satVariance),
-            80,
+            30,
             100,
           );
           t.b = 100; // berries are brighter and more saturated than branches
