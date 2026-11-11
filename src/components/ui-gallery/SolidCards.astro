@@ -1,0 +1,204 @@
+---
+// Solid sample cards sitting on a full-width grainy page background, shown
+// in both light and dark mode.
+import '../../styles/_gradients.scss';
+
+const modes = [
+  { id: 'light', label: 'Light mode', bg: 'gradient-background-grey-light' },
+  { id: 'dark', label: 'Dark mode', bg: 'gradient-background-grey-dark' },
+];
+---
+
+<div class="modes">
+  {modes.map((m) => (
+    <section class:list={['page-mock', m.bg, m.id]} aria-label={m.label}>
+      <p class="mode-label">{m.label}</p>
+      <div class="mock-cards">
+        <div class="mock-card">
+          <p class="eyebrow">Active licenses</p>
+          <p class="stat">1,284</p>
+          <p class="muted">
+            <span class="up">▲ 12%</span> vs. last quarter
+          </p>
+        </div>
+
+        <div class="mock-card">
+          <p class="eyebrow">Upcoming screenings</p>
+          <ul class="list">
+            <li>
+              <span>Casablanca</span>
+              <span class="muted">Nov 14</span>
+            </li>
+            <li>
+              <span>Singin' in the Rain</span>
+              <span class="muted">Nov 21</span>
+            </li>
+            <li>
+              <span>Psycho</span>
+              <span class="muted">Dec 5</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="mock-card">
+          <p class="eyebrow">Renewal due</p>
+          <p class="title">Hollywood Classics</p>
+          <p class="muted">
+            24 titles · expires 12/31/2026. Renew now to keep screenings on the
+            calendar.
+          </p>
+          <div class="actions">
+            <button type="button" class="btn primary">
+              Renew
+            </button>
+            <button type="button" class="btn">
+              Later
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  ))}
+</div>
+
+<style lang="scss">
+  // Each mode defines its own tokens, so the cards below are written once.
+  .light {
+    --mock-card: #fff;
+    --mock-ink: #1d1d1d;
+    --mock-muted: #616161;
+    --mock-border: rgb(0 0 0 / 0.08);
+    --mock-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 4px 12px rgb(0 0 0 / 0.06);
+    --mock-primary: #4c6a40;
+    --mock-primary-ink: #fff;
+    --mock-up: #2e7d32;
+  }
+
+  .dark {
+    --mock-card: #2a2a2a;
+    --mock-ink: #ececec;
+    --mock-muted: #a8a8a8;
+    --mock-border: rgb(255 255 255 / 0.08);
+    --mock-shadow: 0 1px 3px rgb(0 0 0 / 0.5), 0 4px 12px rgb(0 0 0 / 0.3);
+    --mock-primary: #a6c093;
+    --mock-primary-ink: #1d1d1d;
+    --mock-up: #81c784;
+  }
+
+  .modes {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .page-mock {
+    padding: clamp(1rem, 3vw, 2rem);
+    border-radius: var(--border-radius-large);
+    color: var(--mock-ink);
+    text-shadow: none;
+  }
+
+  .mode-label {
+    margin: 0 0 1rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mock-muted);
+  }
+
+  .mock-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+  }
+
+  .mock-card {
+    padding: 1.25rem;
+    border-radius: var(--border-radius-medium);
+    background: var(--mock-card); // solid: no gradient, no grain
+    border: 1px solid var(--mock-border);
+    box-shadow: var(--mock-shadow);
+
+    p {
+      margin: 0;
+      max-width: none;
+    }
+  }
+
+  .eyebrow {
+    font-size: 0.8rem;
+    color: var(--mock-muted);
+    margin-bottom: 0.5rem !important;
+  }
+
+  .stat {
+    font-size: 2.25rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .title {
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  .muted {
+    font-size: 0.9rem;
+    color: var(--mock-muted);
+  }
+
+  .up {
+    color: var(--mock-up);
+    font-weight: 700;
+  }
+
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.4rem 0;
+      border-top: 1px solid var(--mock-border);
+    }
+
+    li:first-child {
+      border-top: 0;
+    }
+  }
+
+  .actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .btn {
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--mock-border);
+    border-radius: var(--border-radius-small);
+    background: transparent;
+    color: var(--mock-ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+
+    &.primary {
+      background: var(--mock-primary);
+      border-color: transparent;
+      color: var(--mock-primary-ink);
+    }
+
+    &:hover {
+      filter: brightness(1.1);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--primary-color);
+      outline-offset: 2px;
+    }
+  }
+</style>

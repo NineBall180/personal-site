@@ -35,6 +35,7 @@ export const monomerMenagerie: PortfolioImage = items.games[0];
 
 // Set `show` to false to hide a section (and its nav link) without deleting it.
 export const allSections = [
+  { id: 'ui-gallery', title: 'UI Gallery', show: true },
   { id: 'graphic-design', title: 'Graphic Design & 3D', show: true },
   { id: 'dance-photography', title: 'Dance Photography', show: true },
   { id: 'game-design', title: 'Game Design', show: false },

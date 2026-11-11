@@ -1,0 +1,208 @@
+// Collection card + poster stack, ported from the original Vue/Quasar app.
+// The card keeps its original light theme, so it reads as a specimen from
+// another app sitting on the dark site.
+
+.collection-card {
+  position: relative; // containing block for the absolutely placed posters
+  max-width: 400px;
+  border-radius: 16px;
+  background: #fff;
+  color: #1d1d1d;
+  text-shadow: none;
+  box-shadow:
+    0 1px 5px rgb(0 0 0 / 0.2),
+    0 2px 2px rgb(0 0 0 / 0.14);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.collection-card__body {
+  padding: 16px;
+}
+
+.collection-card__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.collection-card__name {
+  font-weight: 500;
+}
+
+.collection-card__caption {
+  font-size: 0.8rem;
+  color: #616161;
+}
+
+.collection-card__description {
+  margin: 0.25rem 0 1rem;
+}
+
+.collection-card__actions {
+  padding: 0 16px 16px;
+}
+
+.collection-card__use {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid #d0d0d0;
+  border-radius: 999px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+
+  svg {
+    width: 1.2em;
+    height: 1.2em;
+    fill: #21ba45; // Quasar's "positive" green
+  }
+
+  &:hover {
+    background: #f3f3f3;
+    border-color: #bdbdbd;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #1976d2;
+    outline-offset: 2px;
+  }
+}
+
+// --- Poster stack -------------------------------------------------------
+
+// The stack sits a little left of center; posters fan out to the right.
+.poster-stack-area {
+  display: flex;
+  justify-content: flex-end;
+  width: calc(50% - 50px);
+  padding: 16px;
+}
+
+.poster-stack {
+  height: 170px;
+}
+
+.poster-stack__poster {
+  position: absolute;
+  border-radius: 4px;
+  object-fit: cover;
+  transform-origin: center center;
+
+  // Rotation around the shared fan pivot (see PosterStack.tsx). The resting
+  // state uses the same functions with a smaller angle (the collapsed fan),
+  // so the browser can animate smoothly between the two.
+  // --fan-radius and --reveal-slide are set inline by PosterStack.tsx.
+  --fan: translate(var(--fan-pivot-x, 0px), var(--fan-radius, 0px)) rotate(var(--fan-rotation, 0deg)) translate(calc(-1 * var(--fan-pivot-x, 0px)), calc(-1 * var(--fan-radius, 0px)));
+  // Collapsed fan: same shape, smaller angle, pivot under the resting stack.
+  --fan-rest: translate(var(--rest-fan-pivot-x, 0px), var(--fan-radius, 0px)) rotate(var(--rest-fan-rotation, 0deg)) translate(calc(-1 * var(--rest-fan-pivot-x, 0px)), calc(-1 * var(--fan-radius, 0px)));
+
+  transform: var(--fan-rest) rotate(var(--dense-rotation)) translateX(var(--dense-x)) translateY(0);
+  transition: all 0.1s ease-out;
+  box-shadow: 2px 2px 6px rgb(0 0 0 / 0.3);
+}
+
+.poster-stack__more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eee;
+  color: #424242;
+  font-weight: 500;
+}
+
+// When any poster is hovered, splay all of them.
+.poster-stack:has(.poster-stack__poster:hover) {
+  .poster-stack__poster {
+    transform: var(--fan) rotate(var(--dense-rotation)) translateX(var(--splayed-x)) translateY(-5px);
+  }
+
+  // The hovered poster straightens out a bit and lifts up.
+  .poster-stack__poster:hover {
+    transform: var(--fan) rotate(calc(var(--dense-rotation) * 0.5)) translateX(var(--splayed-x)) translateY(-20px);
+  }
+
+  // Everything before the hovered poster slides left to reveal it.
+  .poster-stack__poster:has(~ .poster-stack__poster:hover) {
+    transform: var(--fan) rotate(var(--dense-rotation)) translateX(calc(var(--splayed-x) - var(--reveal-slide, 90px))) translateY(-5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster-stack__poster {
+    transition: none;
+  }
+}
+
+// --- Playground controls (site theme, not part of the original card) -----
+
+.card-demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.5rem;
+
+  .collection-card {
+    flex: 1 1 20rem;
+  }
+}
+
+.card-demo__controls {
+  flex: 0 1 12rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.card-demo__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+
+  input {
+    width: 100%;
+    accent-color: var(--primary-color);
+  }
+}
+
+.card-demo__label {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+
+  output {
+    font-weight: 400;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.card-demo__shuffle {
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--border-radius-small);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+  }
+}

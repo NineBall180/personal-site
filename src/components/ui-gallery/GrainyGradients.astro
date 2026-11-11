@@ -1,0 +1,112 @@
+---
+// Sample panels and buttons showing off the grainy gradient classes.
+import '../../styles/_gradients.scss';
+
+const panels = [
+  { cls: 'gradient-background-grey-light', label: 'Grey light' },
+  { cls: 'gradient-background-grey-dark', label: 'Grey dark', dark: true },
+  { cls: 'gradient-background-accent-light', label: 'Accent light' },
+  { cls: 'gradient-background-accent-dark', label: 'Accent dark', dark: true },
+  { cls: 'gradient-background-primary-light', label: 'Primary light' },
+  { cls: 'gradient-background', label: 'Gold' },
+  { cls: 'gradient-background-light', label: 'Gold light' },
+];
+
+const buttons = [
+  { cls: 'gradient-background-accent-dark', label: 'Save changes', dark: true },
+  { cls: 'gradient-background-primary-light', label: 'Request license' },
+  { cls: 'gradient-background', label: 'Upgrade' },
+  { cls: 'gradient-background-grey-light', label: 'Cancel' },
+];
+---
+
+<div class="gradient-demo">
+  <div class="panels">
+    {panels.map((p) => (
+      <div class:list={['panel', p.cls, { dark: p.dark }]}>
+        <span class="label">{p.label}</span>
+        <code>.{p.cls}</code>
+      </div>
+    ))}
+  </div>
+
+  <div class="buttons">
+    {buttons.map((b) => (
+      <button type="button" class:list={['grain-btn', b.cls, { dark: b.dark }]}>
+        {b.label}
+      </button>
+    ))}
+  </div>
+</div>
+
+<style lang="scss">
+  .panels {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+  }
+
+  .panel {
+    min-height: 10rem;
+    padding: 1rem;
+    border-radius: var(--border-radius-medium);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.15rem;
+    color: #1d1d1d;
+
+    &.dark {
+      color: #fff;
+    }
+  }
+
+  .label {
+    font-weight: 700;
+  }
+
+  .panel code {
+    font-size: 0.75rem;
+    opacity: 0.75;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .grain-btn {
+    padding: 0.6rem 1.25rem;
+    border: 1px solid rgb(0 0 0 / 0.15);
+    border-radius: var(--border-radius-small);
+    color: #1d1d1d;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+    transition:
+      filter 0.15s,
+      transform 0.15s;
+
+    &.dark {
+      color: #fff;
+    }
+
+    &:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    &:active {
+      filter: brightness(0.95);
+      transform: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--primary-color);
+      outline-offset: 2px;
+    }
+  }
+</style>

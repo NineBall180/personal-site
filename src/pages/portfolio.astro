@@ -1,9 +1,12 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import Gallery from '../components/Gallery.astro';
 import VideoEmbed from '../components/VideoEmbed.astro';
 import Section from '../components/Section.astro';
+import CollectionCardDemo from '../components/ui-gallery/CollectionCardDemo';
+import GrainyGradients from '../components/ui-gallery/GrainyGradients.astro';
+import SolidCards from '../components/ui-gallery/SolidCards.astro';
 import {
   sections,
   showSection,
@@ -14,6 +17,16 @@ import {
   assetFor,
 } from '../data/portfolio';
 import musicImage from '../assets/portfolio/music/music.png';
+import { samplePosters, sampleCollection } from '../data/ui-gallery';
+
+// Posters show at 110px wide; 220px covers 2x screens.
+const posters = await Promise.all(
+  samplePosters.map(async ({ key, title, image }) => ({
+    key,
+    title,
+    src: (await getImage({ src: image, width: 220, format: 'webp' })).src,
+  })),
+);
 
 // e.g. "Graphic design and 3D, dance photography, dance, and acting by ..."
 const subjects = sections.map((s) =>
@@ -33,6 +46,53 @@ const description = `${subjects.slice(0, -1).join(', ')}, and ${subjects.at(-1)}
         ))}
       </nav>
     </header>
+
+    {showSection['ui-gallery'] && (
+      <Section id="ui-gallery" title="UI Gallery">
+        <div class="cards">
+          <article class="card wide">
+            <h3>Collection card</h3>
+            <p>
+              A card from a movie licensing app I built in Vue, rebuilt here in
+              React with sample data. Hover over the posters: the shuffle is
+              pure CSS, using <code>:has()</code> and sibling selectors to fan
+              the stack out and slide the posters before the hovered one aside.
+              I felt that this was a fun interactive way to give users a peek at
+              the collection without taking up space to show all the posters at
+              once.
+            </p>
+            <div class="ui-specimen">
+              <CollectionCardDemo
+                collection={sampleCollection}
+                posters={posters}
+                initialSeed={7}
+                client:visible
+              />
+            </div>
+          </article>
+          <article class="card wide">
+            <h3>Grainy gradients</h3>
+            <p>
+              Background classes from the same app. Each one layers a tiny tiled
+              noise image over a soft vignette and a vertical fade, and{' '}
+              <code>background-blend-mode: hard-light</code> turns the noise
+              into a subtly sparkling texture. I wanted to emulate the look of
+              brushed aluminum.
+            </p>
+            <GrainyGradients />
+          </article>
+          <article class="card wide">
+            <h3>Cards on grain</h3>
+            <p>
+              The gradients were built as page backgrounds. Solid cards on top
+              keep content crisp while the grain gives the page some texture, in
+              light and dark mode.
+            </p>
+            <SolidCards />
+          </article>
+        </div>
+      </Section>
+    )}
 
     {showSection['graphic-design'] && (
       <Section id="graphic-design" title="Graphic Design & 3D">
@@ -270,8 +330,18 @@ const description = `${subjects.slice(0, -1).join(', ')}, and ${subjects.at(-1)}
     border-radius: var(--border-radius-medium);
   }
 
+  .card.wide {
+    grid-column: 1 / -1;
+  }
+
   .card h3 {
     margin-bottom: 0.25rem;
+  }
+
+  // Room around the card so the fanned-out posters aren't cramped.
+  .ui-specimen {
+    padding-top: 1rem;
+    max-width: 48rem;
   }
 
   .music-image img {
